@@ -834,17 +834,15 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
     <div id="age-warning-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-red-500 overflow-hidden">
             <div class="px-5 py-3.5 bg-gradient-to-r from-red-700 to-rose-600 text-white flex items-center justify-between">
-                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 1 of 3: Account Age</h3>
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 1 of 3: Age Check</h3>
                 <button type="button" onclick="closeModal('age-warning-modal')" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
             </div>
             <div class="p-5 space-y-4">
-                <div class="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs text-red-900 font-medium leading-relaxed">
-                    Ang Roblox account mo ay dapat <strong>16+ years old</strong> para makapag-send kami ng Robux sa account mo.
-                </div>
+                <div style="max-height:32vh;overflow-y:auto;text-align:left" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs text-slate-700"><p class="font-extrabold text-slate-900">How to check your age (16+)</p><ol style="list-style:decimal;padding-left:18px"><li>Open the Roblox app and log in.</li><li>Go to <strong>Settings</strong> (mobile: <strong>More</strong> › Settings).</li><li>Open <strong>Account Info</strong>.</li><li>Kung hindi pa age-checked, tap <strong>Verify my age</strong> and follow the instructions.</li><li>Check your age group. Dapat <strong>16 pataas</strong>.</li></ol><p>Note: Iba ang <strong>age</strong> ng user sa tagal ng account.</p></div>
 
                 <label class="flex items-start gap-2.5 cursor-pointer select-none">
                     <input id="age-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-0.5 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
-                    <span class="text-xs font-bold text-slate-700 leading-snug">Confirm: 16+ years old na ang Roblox account ko.</span>
+                    <span class="text-xs font-bold text-slate-700 leading-snug">I checked: 16+ na ako sa Roblox account ko.</span>
                 </label>
 
                 <div class="flex gap-2.5 pt-1">
@@ -859,11 +857,11 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
     <div id="limit-warning-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-red-500 overflow-hidden">
             <div class="px-5 py-3.5 bg-gradient-to-r from-red-700 to-rose-600 text-white flex items-center justify-between">
-                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 2 of 3: Daily Limit</h3>
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 2 of 3: Account Limit</h3>
                 <button type="button" onclick="closeModal('limit-warning-modal')" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
             </div>
             <div class="p-5 space-y-4">
-                <label class="block rounded-2xl border border-red-300 bg-red-50/70 p-4 cursor-pointer select-none space-y-3">
+                <div style="max-height:32vh;overflow-y:auto;text-align:left" class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs text-slate-700"><p class="font-extrabold text-slate-900">How to check your Robux limit</p><ol style="list-style:decimal;padding-left:18px"><li>Go to Roblox <strong>Settings</strong>.</li><li>Open the <strong>Robux</strong> menu and look for <strong>Transfer limit</strong>.</li><li>Kung wala ito, open <strong>My Transactions</strong>, piliin ang <strong>Robux Transfer</strong>, then add up what you received today and this month.</li><li>Remaining = limit minus natanggap mo na.</li></ol><p><strong>How it works:</strong> standard limit is <strong>500 Robux/day</strong> and <strong>1,000 Robux/month</strong>. With 2-Step Verification, eligible accounts may get up to 5,000/day and 10,000/month (not automatic). Kapag lampas sa limit, hindi papasok ang transfer. Limits can change.</p></div><label class="block rounded-2xl border border-red-300 bg-red-50/70 p-4 cursor-pointer select-none space-y-3">
                     <div class="flex items-start gap-3">
                         <input id="limit-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-1 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
                         <div class="leading-tight">
@@ -878,7 +876,7 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
                     <div class="border-t border-red-200/80 pt-2.5 flex items-start gap-2 text-[11px] text-red-900 leading-snug">
                         <span class="text-red-600 font-extrabold shrink-0">⚠️</span>
                         <span>
-                            Siguraduhing pasok sa daily limit mo ang Robux order. <strong class="text-red-700">Bawal na i-refund ang pera kapag na-send na namin ang Robux.</strong>
+                            Make sure pasok ang order sa <strong>daily at monthly limit</strong> mo. <strong>Once Robux is sent, hindi na ito mare-refund.</strong>
                         </span>
                     </div>
                 </label>
@@ -914,7 +912,7 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
                 <label class="flex items-start gap-2.5 cursor-pointer select-none">
                     <input id="final-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-0.5 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
                     <span class="text-xs font-bold text-slate-700 leading-snug">
-                        Na-check ko na ang <strong>daily limit</strong>, <strong>16+ years old</strong> na ang account ko, at <strong>tama ang Roblox username</strong> na ilalagay ko.
+                        I checked my <strong>age (16+)</strong> and <strong>daily/monthly limit</strong>, at <strong>tama ang Roblox username</strong> ko.
                     </span>
                 </label>
 
