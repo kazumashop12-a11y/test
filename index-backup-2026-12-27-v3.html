@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kazuma.shop - Robux Top Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#040a18',
+                            900: '#091530',
+                            800: '#0e224d',
+                            700: '#163575',
+                        },
+                        royal: {
+                            600: '#1d4ed8',
+                            500: '#2563eb',
+                            400: '#3b82f6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(191, 219, 254, 0.55) 0%, transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(219, 234, 254, 0.65) 0%, transparent 42%),
+                linear-gradient(180deg, #eff6ff 0%, #e0ecff 48%, #f1f5f9 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+            transition: background 0.35s ease, color 0.35s ease;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(37, 99, 235, 0.06);
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #snow-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .snowflake {
+            position: absolute;
+            top: -12px;
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 70%, transparent 100%);
+            border-radius: 9999px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0px); }
+            50% { transform: translateY(50vh) translateX(18px); }
+            100% { transform: translateY(105vh) translateX(-10px); }
+        }
+
+        .animate-section {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: fadeUp 0.65s var(--ease-spring) forwards;
+        }
+        .delay-1 { animation-delay: 0.06s; }
+        .delay-2 { animation-delay: 0.13s; }
+        .delay-3 { animation-delay: 0.2s; }
+        .delay-4 { animation-delay: 0.27s; }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .animate-section,
+            .pkg-card.pkg-enter {
+                opacity: 1 !important;
+                transform: none !important;
+                animation: none !important;
+            }
+            .glass-card {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                background: rgba(255, 255, 255, 0.96) !important;
+            }
+            body.dark-mode .glass-card {
+                background: rgba(12, 24, 48, 0.96) !important;
+            }
+            #snow-layer {
+                opacity: 0.45;
+            }
+        }
+
+        .pkg-card {
+            position: relative;
+            transition: transform 0.25s var(--ease-bounce), border-color 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+        .pkg-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(37, 99, 235, 0.25);
+        }
+        .pkg-card.selected {
+            border-color: #2563eb !important;
+            background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+            box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.45), 0 0 0 1px #2563eb;
+        }
+        .pkg-check {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.2s ease, transform 0.25s var(--ease-bounce);
+        }
+        .pkg-card.selected .pkg-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .pkg-card.pkg-enter {
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+            animation: pkgEnter 0.45s var(--ease-spring) forwards;
+        }
+        @keyframes pkgEnter {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .pay-option {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .pay-option.selected {
+            border-color: #2563eb !important;
+            background: linear-gradient(135deg, #eff6ff 0%, #e0ecff 100%) !important;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.4), 0 0 0 1px #2563eb;
+        }
+
+        .buy-btn {
+            background: linear-gradient(90deg, #0e224d 0%, #1d4ed8 50%, #2563eb 100%);
+            background-size: 200% auto;
+            transition: transform 0.2s var(--ease-bounce), box-shadow 0.25s ease, background-position 0.4s ease;
+        }
+        .buy-btn:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px -10px rgba(29, 78, 216, 0.55);
+        }
+        .buy-btn:active {
+            transform: scale(0.985);
+        }
+
+        .price-pulse {
+            animation: pricePulse 0.35s var(--ease-bounce);
+        }
+        @keyframes pricePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.09); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-backdrop .modal-panel {
+            transform: translateY(18px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.3s var(--ease-spring), opacity 0.25s ease;
+        }
+        .modal-backdrop.open .modal-panel {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        #chat-window {
+            opacity: 0;
+            transform: translateY(16px) scale(0.95);
+            pointer-events: none;
+            transform-origin: bottom right;
+            transition: opacity 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+        #chat-window.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #64748b;
+            animation: typingBounce 1.2s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        #roblox-username {
+            transition: transform 0.2s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        #roblox-username:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.35), 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        #roblox-username.typing-pulse {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.16), 0 10px 22px -10px rgba(37, 99, 235, 0.35);
+        }
+
+        #avatar-preview {
+            transition: transform 0.3s var(--ease-spring), opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        #avatar-preview.avatar-slide-in {
+            animation: avatarSlideIn 0.38s var(--ease-spring) forwards;
+        }
+        #avatar-preview.avatar-verified {
+            border-color: rgba(16, 185, 129, 0.45) !important;
+            box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.32);
+        }
+        @keyframes avatarSlideIn {
+            0% { opacity: 0; transform: translateY(-8px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #avatar-img.avatar-pop {
+            animation: avatarPop 0.4s var(--ease-bounce) forwards;
+        }
+        @keyframes avatarPop {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        body.dark-mode {
+            background:
+                radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(30, 64, 175, 0.18) 0%, transparent 42%),
+                linear-gradient(180deg, #060d1f 0%, #0a162e 50%, #071226 100%);
+            color: #e2e8f0;
+        }
+        body.dark-mode .glass-card {
+            background: rgba(12, 24, 48, 0.86);
+            border-color: rgba(148, 163, 184, 0.16);
+            box-shadow: 0 14px 36px -12px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(59, 130, 246, 0.12);
+        }
+        body.dark-mode .text-navy-900,
+        body.dark-mode .text-navy-800,
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-600 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200 {
+            border-color: rgba(148, 163, 184, 0.18) !important;
+        }
+        body.dark-mode .bg-white:not(header button):not(.pkg-check) {
+            background-color: #0f1e3a !important;
+            color: #f1f5f9;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100 {
+            background-color: #132544 !important;
+        }
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="email"] {
+            background-color: #0b1730 !important;
+            border-color: rgba(148, 163, 184, 0.25) !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode .pay-option.selected {
+            background: linear-gradient(135deg, #13284f 0%, #173366 100%) !important;
+        }
+        body.dark-mode #chat-window {
+            background: rgba(10, 22, 46, 0.96) !important;
+            border-color: rgba(148, 163, 184, 0.2) !important;
+        }
+        body.dark-mode #chat-messages {
+            background: linear-gradient(180deg, #0b1730 0%, #0f1e3a 100%) !important;
+        }
+        body.dark-mode .pkg-card {
+            background-color: #0f1e3a !important;
+            border-color: rgba(148, 163, 184, 0.2) !important;
+        }
+        body.dark-mode .pkg-card.selected {
+            background: linear-gradient(145deg, #152d5a 0%, #1c3c78 100%) !important;
+            border-color: #60a5fa !important;
+        }
+        body.dark-mode header button.bg-white {
+            background-color: #ffffff !important;
+            color: #0e224d !important;
+        }
+        body.dark-mode #login-modal .modal-panel {
+            background-color: #0f1e3a !important;
+            border-color: rgba(148, 163, 184, 0.25) !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode #login-modal label,
+        body.dark-mode #logged-in-email-display {
+            color: #f8fafc !important;
+        }
+        body.dark-mode #login-modal p {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode #login-modal .border-t {
+            border-color: rgba(148, 163, 184, 0.25) !important;
+        }
+        body.dark-mode ::-webkit-scrollbar-track { background: #0a162e; }
+        body.dark-mode ::-webkit-scrollbar-thumb { background: #1e3a6e; }
+    </style>
+<style>
+.tab-page{display:none}.tab-page.active{display:block}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;justify-content:center;background:#0b1b3f;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;color:#cbd5e1;font-size:11px;font-weight:700;padding:4px;border-radius:12px}
+#tabbar span{font-size:18px}#tabbar button.active{background:#2563eb;color:#fff}
+.tile{border:1px solid rgba(100,116,139,.25);border-radius:12px;padding:12px}
+a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!important}
+</style>
+</head>
+<body>
+    <!-- Falling Snow Layer -->
+    <div id="snow-layer" aria-hidden="true"></div>
+
+    <!-- Decorative Christmas Trees -->
+    <div class="fixed bottom-0 left-1 sm:left-4 pointer-events-none select-none z-0 opacity-95 hidden sm:block" aria-hidden="true">
+        <svg width="135" height="190" viewBox="0 0 135 190" fill="none">
+            <rect x="58" y="156" width="19" height="34" rx="3" fill="#5c3a21"/>
+            <path d="M67.5 14L24 78H111L67.5 14Z" fill="#0f5132"/>
+            <path d="M67.5 46L16 114H119L67.5 46Z" fill="#146c43"/>
+            <path d="M67.5 82L8 158H127L67.5 82Z" fill="#198754"/>
+            <path d="M67.5 14L50 40Q67.5 46 85 40L67.5 14Z" fill="rgba(255,255,255,0.45)"/>
+            <polygon points="67.5,2 70.5,10 79,10 72,15 74.5,23 67.5,18 60.5,23 63,15 56,10 64.5,10" fill="#facc15"/>
+            <circle cx="54" cy="64" r="4.5" fill="#ef4444"/>
+            <circle cx="84" cy="88" r="5" fill="#38bdf8"/>
+            <circle cx="44" cy="118" r="4.5" fill="#facc15"/>
+            <circle cx="88" cy="132" r="5" fill="#ef4444"/>
+            <circle cx="66" cy="104" r="4" fill="#f472b6"/>
+            <circle cx="58" cy="140" r="4.5" fill="#38bdf8"/>
+        </svg>
+    </div>
+    <div class="fixed bottom-0 right-1 sm:right-4 pointer-events-none select-none z-0 opacity-95 hidden sm:block" aria-hidden="true">
+        <svg width="135" height="190" viewBox="0 0 135 190" fill="none">
+            <rect x="58" y="156" width="19" height="34" rx="3" fill="#5c3a21"/>
+            <path d="M67.5 14L24 78H111L67.5 14Z" fill="#0f5132"/>
+            <path d="M67.5 46L16 114H119L67.5 46Z" fill="#146c43"/>
+            <path d="M67.5 82L8 158H127L67.5 82Z" fill="#198754"/>
+            <path d="M67.5 14L50 40Q67.5 46 85 40L67.5 14Z" fill="rgba(255,255,255,0.45)"/>
+            <polygon points="67.5,2 70.5,10 79,10 72,15 74.5,23 67.5,18 60.5,23 63,15 56,10 64.5,10" fill="#facc15"/>
+            <circle cx="76" cy="64" r="4.5" fill="#38bdf8"/>
+            <circle cx="48" cy="90" r="5" fill="#ef4444"/>
+            <circle cx="88" cy="120" r="4.5" fill="#facc15"/>
+            <circle cx="44" cy="136" r="5" fill="#f472b6"/>
+            <circle cx="72" cy="144" r="4" fill="#ef4444"/>
+        </svg>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-navy-900 via-navy-800 to-royal-600 text-white shadow-lg border-b border-white/10">
+        <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 sm:gap-5 min-w-0 shrink-0">
+                <a href="#" class="flex items-center gap-2 shrink-0">
+                    <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900 border border-white/20 flex items-center justify-center shadow-inner">
+                        <svg class="absolute -top-2.5 -right-2 w-5 h-4 sm:w-6 sm:h-5 drop-shadow" viewBox="0 0 28 22" fill="none">
+                            <path d="M4 17C6 7 15 2 22 9L24 14L4 17Z" fill="#dc2626"/>
+                            <rect x="2" y="15" width="22" height="5" rx="2.5" fill="#ffffff"/>
+                            <circle cx="24" cy="13" r="3" fill="#ffffff"/>
+                        </svg>
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none">
+                            <path d="M6.8 2.2L21.8 6.2L17.2 21.8L2.2 17.8L6.8 2.2Z" fill="white"/>
+                            <path d="M10.4 9.7L14.3 10.7L13.3 14.6L9.4 13.6L10.4 9.7Z" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">kazuma<span class="text-sky-300">.shop</span></div>
+                        <div class="text-[9px] sm:text-[10px] font-semibold tracking-widest text-sky-200/80 uppercase hidden sm:block">Robux Store PH</div>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-4 text-xs font-semibold text-sky-100/90">
+                    <a href="#" class="hover:text-white transition">Home</a>
+                    <button type="button" onclick="openModal('track-modal')" class="hover:text-white transition">Track Order</button>
+                    <button type="button" onclick="openModal('howto-modal')" class="hover:text-white transition">How to Buy</button>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <div id="admin-status-btn" title="Store Status (controlled by Admin via Google Sheet)" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-bold text-[10px] sm:text-[11px] flex items-center gap-1 shrink-0 select-none">
+                    <span id="admin-status-dot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="admin-status-text">Online</span>
+                </div>
+                <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" aria-label="Toggle dark mode" title="Dark / Light Mode" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition shrink-0">
+                    <svg id="theme-icon-moon" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+                    <svg id="theme-icon-sun" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.7.7M6.34 17.66l-.7.7m12.73 0l-.7-.7M6.34 6.34l-.7-.7M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <button type="button" onclick="openModal('login-modal')" class="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white text-navy-800 hover:bg-sky-50 font-bold text-[11px] sm:text-xs shadow-sm transition shrink-0 flex items-center gap-1 max-w-[110px] sm:max-w-none">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span id="nav-account-label" class="truncate">Login</span>
+                </button>
+            </div>
+        </div>
+
+        <nav class="md:hidden border-t border-white/10 bg-navy-900/40 px-4 py-1.5 flex items-center justify-center gap-6 text-[11px] font-bold text-sky-100">
+            <a href="#" class="hover:text-white transition">Home</a>
+            <button type="button" onclick="openModal('track-modal')" class="hover:text-white transition">Track Order</button>
+            <button type="button" onclick="openModal('howto-modal')" class="hover:text-white transition">How to Buy</button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-4xl mx-auto px-4 pt-5 pb-28 space-y-4">
+        <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5 px-1">
+            <span>Home</span>
+            <span>›</span>
+            <span class="text-navy-800">Roblox Top Up</span>
+        </div>
+
+<div id="page-home" class="tab-page space-y-4"><section class="rounded-2xl p-5 bg-gradient-to-br from-navy-900 to-royal-600 text-white shadow-lg space-y-2"><h2 class="text-xl font-extrabold">Welcome sa kazuma.shop 👋</h2><p class="text-xs opacity-90">Robux top up gamit ang GCash o Maya.</p><div class="flex gap-2 pt-1"><button type="button" onclick="showTab('topup')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900">Mag Top Up</button><button type="button" onclick="showTab('orders')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-royal-600 text-white">Orders ko</button></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Ano ang meron dito?</h3><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="tile"><p class="text-xs font-extrabold text-navy-900">💎 Top Up</p><p class="text-xs text-slate-600 leading-relaxed">Pumili ng Robux package at magbayad.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">📦 Orders</p><p class="text-xs text-slate-600 leading-relaxed">Status, bilang ng orders at total spend mo.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">💬 Support</p><p class="text-xs text-slate-600 leading-relaxed">Tulong at contact sa TikTok.</p></div></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Paano mag-order</h3><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="tile"><p class="text-xs font-extrabold text-navy-900">1. Login</p><p class="text-xs text-slate-600 leading-relaxed">Mag-sign in gamit ang Gmail.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">2. Pumili</p><p class="text-xs text-slate-600 leading-relaxed">Ilagay ang Roblox username at package.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">3. Magbayad</p><p class="text-xs text-slate-600 leading-relaxed">Mag-upload ng resibo at hintayin ang status.</p></div></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Presyo at bayad</h3><p class="text-xs text-slate-600 leading-relaxed">₱0.65 bawat Robux sa mga package. Tumatanggap ng GCash at Maya.</p></section></div><div id="page-orders" class="tab-page space-y-4"><section class="rounded-2xl p-5 bg-gradient-to-br from-navy-900 to-royal-600 text-white shadow-lg space-y-2"><h2 class="text-xl font-extrabold">My Orders</h2><p class="text-xs opacity-90">Lahat ng orders sa Google account mo.</p></section><section class="glass-card rounded-2xl p-4 space-y-3"><div id="ord-stats" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div><p class="text-xs text-slate-600 leading-relaxed">Ang total spend ay mula sa mga Complete na order lang.</p><div id="ord-list" class="space-y-2"></div></section></div><div id="page-support" class="tab-page space-y-4"><section class="rounded-2xl p-5 bg-gradient-to-br from-navy-900 to-royal-600 text-white shadow-lg space-y-2"><h2 class="text-xl font-extrabold">Support</h2><p class="text-xs opacity-90">May problema sa order? Message mo kami.</p><a href="https://www.tiktok.com/@kzmsh0p" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900">Message @kzmsh0p sa TikTok</a></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Ihanda bago mag-message</h3><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="tile"><p class="text-xs font-extrabold text-navy-900">🆔 Order ID</p><p class="text-xs text-slate-600 leading-relaxed">Makikita sa resibo o sa Orders tab.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">🧾 Reference No.</p><p class="text-xs text-slate-600 leading-relaxed">Mula sa GCash o Maya.</p></div><div class="tile"><p class="text-xs font-extrabold text-navy-900">👤 Roblox username</p><p class="text-xs text-slate-600 leading-relaxed">Ang ginamit sa order.</p></div></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Mga madalas itanong</h3><details class="tile"><summary class="text-xs font-bold text-navy-900 cursor-pointer">Nasaan na ang order ko?</summary><p class="text-xs text-slate-600 leading-relaxed">Tingnan ang status sa Orders tab.</p></details><details class="tile"><summary class="text-xs font-bold text-navy-900 cursor-pointer">Mali ang username na nailagay ko</summary><p class="text-xs text-slate-600 leading-relaxed">Mag-message agad at ibigay ang Order ID.</p></details><details class="tile"><summary class="text-xs font-bold text-navy-900 cursor-pointer">Bakit na-cancel ang order ko?</summary><p class="text-xs text-slate-600 leading-relaxed">Nakasulat ang dahilan sa status ng order.</p></details><details class="tile"><summary class="text-xs font-bold text-navy-900 cursor-pointer">Kailangan ba ang Roblox password?</summary><p class="text-xs text-slate-600 leading-relaxed">Hindi. Huwag ibigay ang password o OTP kahit kanino.</p></details></section></div><div id="page-me" class="tab-page space-y-4"><section class="glass-card rounded-2xl p-5 flex items-center gap-3"><img id="me-pic" alt="" referrerpolicy="no-referrer" class="w-14 h-14 rounded-full hidden"><div class="min-w-0"><p id="me-name" class="text-sm font-extrabold text-navy-900"></p><p id="me-email" class="text-xs text-slate-500 break-all"></p></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Account</h3><div class="flex flex-wrap gap-2"><button type="button" id="me-login" onclick="openLoginModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-royal-600 text-white">Login</button><button type="button" id="me-logout" onclick="logoutUser()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white">Logout</button><button type="button" onclick="showTab('orders')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-royal-600 text-white">Orders ko</button></div></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Settings</h3><button type="button" onclick="toggleDarkMode()" class="tile w-full text-left text-xs font-bold text-navy-900">🌙 Dark / Light mode</button><button type="button" id="me-snow" onclick="toggleSnow()" class="tile w-full text-left text-xs font-bold text-navy-900"></button></section><section class="glass-card rounded-2xl p-4 sm:p-5 space-y-2"><h3 class="text-sm font-extrabold text-navy-900">Privacy at safety</h3><p class="text-xs text-slate-600 leading-relaxed">Email mo ang ginagamit para ipakita ang orders mo. Huwag mag-share ng password o OTP.</p></section></div>
+<div id="page-topup" class="tab-page space-y-4">
+        <!-- Hero Card -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 animate-section delay-1">
+            <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-royal-500 to-navy-800 flex items-center justify-center shadow-lg shrink-0">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none">
+                        <path d="M6.8 2.2L21.8 6.2L17.2 21.8L2.2 17.8L6.8 2.2Z" fill="white"/>
+                        <path d="M10.4 9.7L14.3 10.7L13.3 14.6L9.4 13.6L10.4 9.7Z" fill="#1d4ed8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">Roblox Top Up</h1>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">🏷️ Cheap</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">🛡️ Safe</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">⚡ Instant</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="openModal('howto-modal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition shadow-sm">
+                <svg class="w-4 h-4 text-royal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                How to Buy
+            </button>
+        </section>
+
+        <!-- Step 1: Account Details -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 animate-section delay-2">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-royal-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">1</span>
+                    <h2 class="text-base font-extrabold text-navy-900">Account Details</h2>
+                </div>
+                <button type="button" onclick="openModal('howto-modal')" class="text-xs font-semibold text-royal-600 hover:underline">? Where's my username?</button>
+            </div>
+
+            <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">@</span>
+                <input
+                    id="roblox-username"
+                    type="text"
+                    placeholder="e.g. kazuma"
+                    oninput="handleUsernameInput()"
+                    class="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-royal-500/40 focus:border-royal-500 transition"
+                />
+            </div>
+
+            <div id="avatar-preview" class="hidden items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-royal-500 to-navy-800 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                    <span id="avatar-initial">K</span>
+                    <img id="avatar-img" src="" alt="Roblox Avatar" class="hidden w-full h-full object-cover" />
+                </div>
+                <div class="leading-tight min-w-0">
+                    <div id="avatar-display-name" class="text-sm font-extrabold text-navy-900 truncate">kazuma</div>
+                    <div id="avatar-handle" class="text-[11px] font-semibold text-slate-500 truncate">@kazuma</div>
+                    <div id="avatar-status" class="text-[10px] font-bold text-emerald-600 flex items-center gap-1 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Ready for Robux delivery
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Recharge Amount -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 animate-section delay-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-royal-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">2</span>
+                    <h2 class="text-base font-extrabold text-navy-900">Recharge Amount</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-[11px]">₱0.65 / RBX</span>
+            </div>
+
+            <div id="packages-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+            <p class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5 pt-1">
+                <span>ℹ️</span>
+                All prices are in Philippine Peso (PHP). Zero payment gateway fees!
+            </p>
+        </section>
+
+        <!-- Step 3: Payment Method -->
+        <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 animate-section delay-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-royal-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">3</span>
+                <h2 class="text-base font-extrabold text-navy-900">Payment Method</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="pay-gcash" onclick="selectPayment('GCash')" class="pay-option selected rounded-xl border-2 border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3 text-left">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center shadow-md shrink-0 overflow-hidden" style="background: #007DFE;">
+                            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none">
+                                <path d="M18.5 11.2C13.64 11.2 9.7 15.14 9.7 20C9.7 24.86 13.64 28.8 18.5 28.8C22.45 28.8 25.8 26.2 26.9 22.6H19.2C18.37 22.6 17.7 21.93 17.7 21.1V18.9C17.7 18.07 18.37 17.4 19.2 17.4H29.4C30.23 17.4 30.9 18.07 30.9 18.9V20C30.9 26.85 25.35 32.4 18.5 32.4C11.65 32.4 6.1 26.85 6.1 20C6.1 13.15 11.65 7.6 18.5 7.6C21.55 7.6 24.35 8.7 26.5 10.52C27.14 11.06 27.2 12.02 26.64 12.64L25.05 14.42C24.51 15.02 23.59 15.06 22.98 14.52C21.78 13.45 20.22 11.2 18.5 11.2Z" fill="white"/>
+                                <path d="M27.3 13.1C28.7 14.3 29.7 15.95 30.15 17.8" stroke="white" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+                                <path d="M29.7 10.3C31.75 12.1 33.2 14.6 33.8 17.4" stroke="white" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+                            </svg>
+                        </div>
+                        <div class="leading-tight">
+                            <div class="text-sm font-extrabold text-navy-900">GCash</div>
+                            <div class="text-[11px] font-semibold text-slate-500">Instant QR / Send Money</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px]">₱0 Fee</span>
+                </button>
+
+                <button type="button" id="pay-maya" onclick="selectPayment('Maya')" class="pay-option rounded-xl border-2 border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3 text-left">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center shadow-md shrink-0 overflow-hidden" style="background: #0b0d0e;">
+                            <span class="font-black text-[13px] tracking-tight lowercase" style="color: #00d68f; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">maya</span>
+                        </div>
+                        <div class="leading-tight">
+                            <div class="text-sm font-extrabold text-navy-900">Maya</div>
+                            <div class="text-[11px] font-semibold text-slate-500">Instant QR / Wallet</div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px]">₱0 Fee</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Buy Now CTA -->
+        <div class="pt-1">
+            <button type="button" id="buy-now-btn" onclick="openPaymentModal()" class="buy-btn w-full rounded-2xl py-4 px-5 text-white font-extrabold text-base shadow-xl flex items-center justify-center gap-2.5">
+                <span>Buy Now</span>
+                <span class="opacity-60">•</span>
+                <span id="cta-summary" class="inline-flex items-center gap-1.5">50 Robux • ₱32.50</span>
+            </button>
+        </div>
+
+        <!-- Customer Vouches / Reviews Area -->
+        <section id="vouches-section" class="glass-card rounded-2xl p-4 sm:p-5 space-y-4 animate-section delay-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="total-orders-badge" class="px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-royal-600 font-extrabold text-xs flex items-center gap-1.5">
+                        <span>🛒</span>
+                        <span id="total-orders-count">1,808</span>
+                        <span class="text-royal-500/80 font-semibold">orders</span>
+                    </div>
+                    <div id="vouch-summary-badge" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-xs flex items-center gap-1.5">
+                        <span>★</span>
+                        <span id="vouch-avg-text">5.0</span>
+                        <span class="text-amber-600/70 font-semibold">(<span id="vouch-total-count">0</span> vouches)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vouch-filter-bar" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setVouchFilter('all')" data-filter="all" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-royal-600 text-white border border-royal-600 transition shadow-sm">All</button>
+                <button type="button" onclick="setVouchFilter(5)" data-filter="5" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">5 ★</button>
+                <button type="button" onclick="setVouchFilter(4)" data-filter="4" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">4 ★</button>
+                <button type="button" onclick="setVouchFilter(3)" data-filter="3" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">3 ★</button>
+                <button type="button" onclick="setVouchFilter(2)" data-filter="2" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">2 ★</button>
+                <button type="button" onclick="setVouchFilter(1)" data-filter="1" class="vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">1 ★</button>
+            </div>
+
+            <div id="vouches-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-0.5">
+                <div class="col-span-full text-center text-xs text-slate-500 py-6">Loading verified vouches...</div>
+            </div>
+        </section>
+
+        <!-- Operating Hours & Contact Footer -->
+        <footer class="glass-card rounded-2xl p-4 sm:p-5 mt-2 animate-section delay-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center text-xs">
+                <div class="space-y-1 text-center sm:text-left">
+                    <div class="font-extrabold text-sm text-navy-900">kazuma<span class="text-royal-600">.shop</span></div>
+                    <p class="text-[11px] font-medium text-slate-500">Trusted Robux Store PH • Fast & Safe Delivery</p>
+                </div>
+
+                <div class="space-y-1 text-center">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Operating Hours</div>
+                    <div class="font-bold text-navy-900">Daily: 8:00 PM – 10:00 PM</div>
+                    <div class="text-[10px] font-medium text-emerald-600">Orders outside hours processed next day</div>
+                </div>
+
+                <div class="flex flex-col items-center sm:items-end gap-1.5">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Contact / Proofs</div>
+                    <a href="https://www.tiktok.com/@miyamura_izumi671" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
+                        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                        <span>@miyamura_izumi671</span>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 text-center text-[10px] font-medium text-slate-500">
+                © 2026 kazuma.shop. Not affiliated with Roblox Corporation. Double-check your @username before submitting payment.
+            </div>
+        </footer>
+</div>
+    </main>
+    <nav id="tabbar"><button type="button" data-tab="home" onclick="showTab('home')"><span>🏠</span>Home</button><button type="button" data-tab="orders" onclick="showTab('orders')"><span>📦</span>Orders</button><button type="button" data-tab="topup" onclick="showTab('topup')"><span>💎</span>Top Up</button><button type="button" data-tab="support" onclick="showTab('support')"><span>💬</span>Support</button><button type="button" data-tab="me" onclick="showTab('me')"><span>👤</span>Me</button></nav>
+
+    <!-- PAYMENT & RECEIPT MODAL -->
+    <div id="payment-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="px-5 py-4 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between rounded-t-2xl">
+                <div>
+                    <h3 id="pay-modal-title" class="font-extrabold text-base">Complete Payment</h3>
+                    <p id="pay-modal-subtitle" class="text-[11px] text-sky-200 font-semibold">Scan QR and upload your payment screenshot</p>
+                </div>
+                <button type="button" onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+
+            <div id="payment-step-form" class="p-5 space-y-4">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-slate-500">Order for</div>
+                        <div id="modal-username" class="font-extrabold text-navy-900 text-sm">@kazuma</div>
+                    </div>
+                    <div class="text-right">
+                        <div id="modal-robux" class="font-bold text-slate-600">50 Robux</div>
+                        <div id="modal-total" class="font-extrabold text-royal-600 text-base">₱32.50</div>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-center space-y-2.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Scan <span id="qr-method-label">GCash</span> QR Code</div>
+                    <div class="mx-auto w-44 h-44 rounded-xl bg-white p-2 border border-slate-200 shadow-sm flex items-center justify-center">
+                        <img id="payment-qr-img" src="gcash-qr.jpg" alt="Payment QR Code" class="w-full h-full object-contain rounded-lg" />
+                    </div>
+                    <button type="button" onclick="saveQrCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-royal-600 hover:bg-royal-500 text-white text-xs font-bold transition shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                        Save QR Code
+                    </button>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-extrabold text-navy-900">Upload Payment Screenshot <span class="text-rose-500">*</span></label>
+                    <input type="file" id="ss-file-input" accept="image/*" class="hidden" onchange="handleScreenshotUpload(event)" />
+
+                    <div id="ss-dropzone" onclick="document.getElementById('ss-file-input').click()" class="cursor-pointer rounded-xl border-2 border-dashed border-royal-400/60 bg-blue-50/40 hover:bg-blue-50 p-4 text-center transition">
+                        <div class="w-10 h-10 mx-auto rounded-full bg-royal-600/10 text-royal-600 flex items-center justify-center mb-1.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        </div>
+                        <div class="text-xs font-extrabold text-navy-900">Click to upload GCash / Maya screenshot</div>
+                        <div class="text-[11px] font-medium text-slate-500 mt-0.5">Reference No. will be detected automatically</div>
+                    </div>
+
+                    <div id="ss-preview-box" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                        <div class="flex items-center gap-3">
+                            <img id="ss-preview-img" src="" alt="Screenshot preview" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0" />
+                            <div class="flex-1 min-w-0">
+                                <div id="ss-file-name" class="text-xs font-bold text-navy-900 truncate">receipt.png</div>
+                                <div id="ocr-status-text" class="text-[11px] font-semibold text-royal-600 mt-0.5">Scanning receipt for Reference No...</div>
+                                <div id="ocr-progress-wrap" class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+                                    <div id="ocr-progress-bar" class="h-full bg-royal-600 transition-all duration-200" style="width: 10%"></div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="removeScreenshot()" class="w-7 h-7 rounded-full bg-slate-200 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center text-xs font-bold transition shrink-0">✕</button>
+                        </div>
+                        <div id="ocr-detected-badge" class="hidden rounded-lg px-2.5 py-1.5 text-[11px] font-bold"></div>
+                    </div>
+                </div>
+
+                <button type="button" id="submit-order-btn" onclick="submitOrder()" disabled class="w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition cursor-not-allowed">
+                    Upload Screenshot to Continue
+                </button>
+            </div>
+
+            <div id="payment-step-receipt" class="hidden p-5 space-y-4">
+                <div class="text-center space-y-1.5">
+                    <div class="receipt-ring mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path class="receipt-check-path" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-lg font-extrabold text-navy-900">Order Confirmed!</h4>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold">Pending Verification (Est. 1–5 mins)</span>
+                </div>
+
+                <div class="receipt-details-anim rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Order ID</span><span id="rec-order-id" class="font-extrabold text-navy-900">KZ-2026-0000</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Date & Time</span><span id="rec-date" class="font-bold text-slate-700">—</span></div>
+                    <div class="border-t border-slate-200 my-1"></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Roblox User</span><span id="rec-username" class="font-extrabold text-navy-900">@kazuma</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Package</span><span id="rec-robux" class="font-bold text-slate-700">50 Robux</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Payment</span><span id="rec-method" class="font-bold text-slate-700">GCash</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-semibold">Ref No.</span><span id="rec-ref" class="font-bold text-emerald-700">Detected</span></div>
+                    <div class="border-t border-slate-200 my-1"></div>
+                    <div class="flex justify-between text-sm"><span class="font-extrabold text-navy-900">Total Paid</span><span id="rec-total" class="font-extrabold text-royal-600">₱32.50</span></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="copy-receipt-btn" onclick="copyOrderDetails()" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-navy-900 transition">Copy Order Details</button>
+                    <button type="button" onclick="closePaymentModal()" class="py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-xs font-extrabold transition shadow-sm">Done / New Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACK ORDER MODAL -->
+    <div id="track-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[88vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between shrink-0">
+                <h3 class="font-extrabold text-sm">Track Order</h3>
+                <button type="button" onclick="closeModal('track-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="flex gap-2">
+                    <input id="track-input" type="text" placeholder="Order ID (e.g. KZ-2026-1234)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-royal-500/40" />
+                    <button type="button" onclick="lookupOrder()" class="px-4 py-2.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white text-xs font-extrabold transition shrink-0">Search</button>
+                </div>
+
+                <div id="track-result" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1.5"></div>
+
+                <div id="my-orders-section" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold text-navy-900">My Orders (<span id="my-orders-email"></span>)</h4>
+                        <button type="button" onclick="loadMyOrders()" class="text-[11px] font-bold text-royal-600 hover:underline">Refresh</button>
+                    </div>
+                    <div id="my-orders-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Order Status Guide</div>
+                    <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Pending</span>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">In Process</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Complete</span>
+                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">Cancel</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 leading-snug"><strong>Cancel:</strong> Kapag walang totoong payment na na-receive o ibang receipt ang na-send.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW TO BUY MODAL -->
+    <div id="howto-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">How to Buy Robux</h3>
+                <button type="button" onclick="closeModal('howto-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-slate-600 font-medium">
+                <div class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-royal-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">1</span><p>Enter your exact <strong>Roblox username</strong> (hindi Display Name).</p></div>
+                <div class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-royal-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">2</span><p>Pumili ng <strong>Robux package</strong> (₱0.65 per Robux, zero fees).</p></div>
+                <div class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-royal-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">3</span><p>Magbayad gamit ang <strong>GCash o Maya</strong> (i-scan o i-save ang QR code).</p></div>
+                <div class="flex gap-2.5"><span class="w-5 h-5 rounded-full bg-royal-600 text-white font-bold flex items-center justify-center shrink-0 text-[10px]">4</span><p><strong>I-upload ang screenshot</strong> ng payment — automatic na kukunin ang Ref No. at lalabas ang Official Receipt mo!</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">Member Login</h3>
+                <button type="button" onclick="closeModal('login-modal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div id="login-form-view" class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 text-center leading-snug">
+                    Mag-sign in gamit ang iyong <strong>verified Google account</strong> para makita ang lahat ng orders mo.
+                </p>
+                <div id="google-signin-btn" class="flex justify-center min-h-[44px]"></div>
+                <p id="google-setup-note" class="hidden text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 text-center leading-snug">
+                    Paki-paste ang iyong <strong>GOOGLE_CLIENT_ID</strong> sa <code>index.html</code> para gumana ang Google popup.
+                </p>
+                <p class="text-[10px] text-slate-500 text-center">Tanging verified <strong>@gmail.com</strong> account lang ang tinatanggap.</p>
+            </div>
+            <div id="login-account-view" class="hidden p-5 space-y-3 text-center">
+                <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-lg flex items-center justify-center">G</div>
+                <div class="space-y-0.5">
+                    <div class="text-xs font-bold text-slate-500">Signed in as</div>
+                    <div id="logged-in-email-display" class="text-sm font-extrabold text-navy-900 break-all"></div>
+                </div>
+                <button type="button" onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 16+ AGE WARNING MODAL -->
+    <div id="age-warning-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-red-500 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-red-700 to-rose-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 1 of 3: Account Age</h3>
+                <button type="button" onclick="closeModal('age-warning-modal')" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs text-red-900 font-medium leading-relaxed">
+                    Ang Roblox account mo ay dapat <strong>16+ years old</strong> para makapag-send kami ng Robux sa account mo.
+                </div>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input id="age-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-0.5 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
+                    <span class="text-xs font-bold text-slate-700 leading-snug">Confirm: 16+ years old na ang Roblox account ko.</span>
+                </label>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('age-warning-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 transition">Cancel</button>
+                    <button type="button" id="age-next-btn" onclick="confirmAgeAndProceed()" disabled class="flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WARNING 2 OF 3: ROBUX DAILY LIMIT & NO REFUND MODAL -->
+    <div id="limit-warning-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-red-500 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-red-700 to-rose-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 2 of 3: Daily Limit</h3>
+                <button type="button" onclick="closeModal('limit-warning-modal')" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <label class="block rounded-2xl border border-red-300 bg-red-50/70 p-4 cursor-pointer select-none space-y-3">
+                    <div class="flex items-start gap-3">
+                        <input id="limit-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-1 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
+                        <div class="leading-tight">
+                            <div class="text-sm font-extrabold text-red-950">
+                                I can receive <span id="limit-modal-amount" class="text-red-600">50 Robux</span> today
+                            </div>
+                            <div class="text-[11px] font-semibold text-red-700/80 mt-1">
+                                Roblox › Settings › Robux › Daily limit
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-red-200/80 pt-2.5 flex items-start gap-2 text-[11px] text-red-900 leading-snug">
+                        <span class="text-red-600 font-extrabold shrink-0">⚠️</span>
+                        <span>
+                            Siguraduhing pasok sa daily limit mo ang Robux order. <strong class="text-red-700">Bawal na i-refund ang pera kapag na-send na namin ang Robux.</strong>
+                        </span>
+                    </div>
+                </label>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('limit-warning-modal'); openModal('age-warning-modal');" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 transition">← Back</button>
+                    <button type="button" id="limit-next-btn" onclick="confirmLimitAndProceed()" disabled class="flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WARNING 3 OF 3: FINAL DOUBLE CHECK MODAL -->
+    <div id="final-check-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-red-600 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-red-800 to-red-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">🚨 Warning 3 of 3: Final Check</h3>
+                <button type="button" onclick="closeModal('final-check-modal')" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs text-red-950 space-y-1.5">
+                    <div class="font-bold text-red-700 text-[10px] uppercase tracking-wider">Double-Check Your Account</div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-red-900">Roblox Username:</span>
+                        <strong id="final-check-username" class="text-sm font-extrabold text-red-600">@kazuma</strong>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-red-900">Order Amount:</span>
+                        <strong id="final-check-amount" class="font-extrabold text-red-950">50 Robux</strong>
+                    </div>
+                </div>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input id="final-confirm-checkbox" type="checkbox" onchange="updateWarningButtons()" class="mt-0.5 w-4 h-4 rounded border-red-400 text-red-600 focus:ring-red-500/40 cursor-pointer shrink-0" />
+                    <span class="text-xs font-bold text-slate-700 leading-snug">
+                        Na-check ko na ang <strong>daily limit</strong>, <strong>16+ years old</strong> na ang account ko, at <strong>tama ang Roblox username</strong> na ilalagay ko.
+                    </span>
+                </label>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('final-check-modal'); openModal('limit-warning-modal');" class="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 transition">← Back</button>
+                    <button type="button" id="final-confirm-btn" onclick="confirmFinalAndShowQR()" disabled class="flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed">Confirm & Show QR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RATE / VOUCH MODAL (Required for Completed Orders Before Next Order) -->
+    <div id="vouch-modal" class="modal-backdrop fixed inset-0 z-[55] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-panel bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm flex items-center gap-1.5">⭐ Rate Your Order</h3>
+                <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Required</span>
+            </div>
+            <div class="p-5 space-y-4 text-center">
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 font-semibold">
+                    Complete na ang order mong <strong id="vouch-order-id" class="text-navy-900">KZ-2026-XXXX</strong> (<span id="vouch-order-robux">50 Robux</span>)!<br />
+                    <span class="text-[11px] font-medium text-emerald-700">Mag-rate muna (1–5 stars) bago ka makapag-order ulit.</span>
+                </div>
+
+                <div class="flex items-center justify-center gap-2" id="vouch-stars-picker">
+                    <button type="button" onclick="selectVouchStar(1)" class="vouch-star-btn text-3xl text-slate-300 hover:scale-110 transition">★</button>
+                    <button type="button" onclick="selectVouchStar(2)" class="vouch-star-btn text-3xl text-slate-300 hover:scale-110 transition">★</button>
+                    <button type="button" onclick="selectVouchStar(3)" class="vouch-star-btn text-3xl text-slate-300 hover:scale-110 transition">★</button>
+                    <button type="button" onclick="selectVouchStar(4)" class="vouch-star-btn text-3xl text-slate-300 hover:scale-110 transition">★</button>
+                    <button type="button" onclick="selectVouchStar(5)" class="vouch-star-btn text-3xl text-slate-300 hover:scale-110 transition">★</button>
+                </div>
+                <div id="vouch-star-label" class="text-xs font-extrabold text-amber-600">Pumili ng 1 to 5 stars</div>
+
+                <textarea id="vouch-comment-input" rows="2" maxlength="250" placeholder="Optional: Kamusta ang order mo? (e.g. Legit, mabilis na-send!)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/40 resize-none"></textarea>
+
+                <button type="button" id="submit-vouch-btn" onclick="submitVouch()" disabled class="w-full py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs transition cursor-not-allowed">
+                    Select Stars to Submit Vouch
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Help Center Chat Widget -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 pointer-events-none">
+        <div id="chat-window" class="w-[330px] sm:w-[360px] rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col" style="height: 440px;">
+            <div class="px-4 py-3 bg-gradient-to-r from-navy-900 to-royal-600 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="text-sm font-extrabold">kazuma.shop Help Center</div>
+                        <div id="chat-admin-status" class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1">
+                            <span id="chat-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="chat-status-text">Online • Instant Reply</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleChat()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50 text-xs">
+                <div class="flex gap-2 items-start">
+                    <div class="w-6 h-6 rounded-full bg-navy-800 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">K</div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-700 font-medium shadow-sm">
+                        Hi! Welcome sa <strong>kazuma.shop</strong> 💙 Ano ang maitutulong ko sa'yo today?
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-3 py-2 border-t border-slate-100 bg-white flex gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" onclick="sendQuickReply('Rates & Prices')" class="px-2.5 py-1 rounded-full border border-royal-400/40 text-royal-600 text-[10px] font-bold whitespace-nowrap hover:bg-blue-50">Rates</button>
+                <button type="button" onclick="sendQuickReply('Legit ba kayo?')" class="px-2.5 py-1 rounded-full border border-royal-400/40 text-royal-600 text-[10px] font-bold whitespace-nowrap hover:bg-blue-50">Legit?</button>
+                <button type="button" onclick="sendQuickReply('Payment & SS')" class="px-2.5 py-1 rounded-full border border-royal-400/40 text-royal-600 text-[10px] font-bold whitespace-nowrap hover:bg-blue-50">Payment & SS</button>
+                <button type="button" onclick="sendQuickReply('Track Order')" class="px-2.5 py-1 rounded-full border border-royal-400/40 text-royal-600 text-[10px] font-bold whitespace-nowrap hover:bg-blue-50">Track Order</button>
+                <button type="button" onclick="sendQuickReply('Refund / Wrong User')" class="px-2.5 py-1 rounded-full border border-royal-400/40 text-royal-600 text-[10px] font-bold whitespace-nowrap hover:bg-blue-50">Refund / Wrong User</button>
+            </div>
+
+            <div class="p-2.5 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0">
+                <input type="file" id="chat-photo-input" accept="image/*" class="hidden" onchange="handleChatPhotoUpload(event)" />
+                <button type="button" onclick="document.getElementById('chat-photo-input').click()" title="Upload Photo" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </button>
+                <input id="chat-input" type="text" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendChatMessage()" class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/30" />
+                <button type="button" onclick="sendChatMessage()" aria-label="Send message" class="w-8 h-8 rounded-full bg-royal-600 hover:bg-royal-500 text-white flex items-center justify-center shrink-0 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating TikTok Contact Button (Circular Chatbot Style) -->
+    <a href="https://www.tiktok.com/@miyamura_izumi671" target="_blank" rel="noopener noreferrer" aria-label="Contact on TikTok" title="Contact @miyamura_izumi671 on TikTok" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-royal-600 to-navy-800 hover:from-royal-500 hover:to-navy-700 text-white shadow-2xl border border-white/20 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+        <span class="absolute top-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-navy-900"></span>
+    </a>
+
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2"></div>
+
+    <script>
+        const RATE_PER_ROBUX = 0.65;
+        const GAS_CHAT_URL = 'https://script.google.com/macros/s/AKfycby5g78ZNiv-2__OI5uXwFttQOktcoD8MUryrxRz_zN3ujAF-fiCiiU5Dv9ZOW1WjrVVPg/exec';
+        const GOOGLE_CLIENT_ID = '1075154070186-652d0cbkv2hv7uckln6cpgt7dfm9r2ou.apps.googleusercontent.com';
+
+        const ROBUX_PACKAGES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+        const PAYMENT_QR = {
+            GCash: 'gcash-qr.jpg',
+            Maya: 'maya-qr.jpg'
+        };
+
+        let selectedAmount = 50;
+        let selectedPayment = 'GCash';
+        let recentOrders = JSON.parse(localStorage.getItem('kazuma_orders') || '{}');
+        let currentUserEmail = localStorage.getItem('kazuma_user_email') || '';
+        let currentReceiptText = '';
+        let uploadedScreenshotFile = null;
+        let detectedRefNumber = '';
+        let isScanningOCR = false;
+        let isDuplicateRef = false;
+        let hasRenderedPackages = false;
+        let isAdminOnline = true;
+        let packageStock = {};
+        let ratedOrderIds = JSON.parse(localStorage.getItem('kazuma_rated_orders') || '[]');
+        let pendingVouchOrder = null;
+        let selectedVouchStars = 0;
+        let isRobloxVerified = false;
+        let verifiedRobloxUsername = '';
+
+        function formatPHP(val) {
+            return '₱' + val.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        let avatarDebounce = null;
+        let typingPulseTimer = null;
+        function handleUsernameInput() {
+            const inputEl = document.getElementById('roblox-username');
+            const val = inputEl.value.trim().replace(/^@/, '');
+            const preview = document.getElementById('avatar-preview');
+            const img = document.getElementById('avatar-img');
+            const initial = document.getElementById('avatar-initial');
+            const displayName = document.getElementById('avatar-display-name');
+            const handle = document.getElementById('avatar-handle');
+            const status = document.getElementById('avatar-status');
+
+            inputEl.classList.add('typing-pulse');
+            clearTimeout(typingPulseTimer);
+            typingPulseTimer = setTimeout(() => inputEl.classList.remove('typing-pulse'), 450);
+
+            isRobloxVerified = false;
+            verifiedRobloxUsername = '';
+
+            clearTimeout(avatarDebounce);
+
+            if (val.length < 3) {
+                preview.classList.add('hidden');
+                preview.classList.remove('flex', 'avatar-slide-in', 'avatar-verified');
+                img.classList.remove('avatar-pop');
+                return;
+            }
+
+            const wasHidden = preview.classList.contains('hidden');
+            preview.classList.remove('hidden', 'avatar-verified');
+            preview.classList.add('flex');
+            if (wasHidden) {
+                preview.classList.remove('avatar-slide-in');
+                void preview.offsetWidth;
+                preview.classList.add('avatar-slide-in');
+            }
+            img.classList.add('hidden');
+            img.classList.remove('avatar-pop');
+            initial.classList.remove('hidden');
+            initial.textContent = val[0].toUpperCase();
+            displayName.textContent = val;
+            handle.textContent = '@' + val;
+            status.className = 'text-[10px] font-bold text-royal-600 flex items-center gap-1 mt-0.5';
+            status.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-royal-500 animate-pulse"></span> Checking Roblox account...';
+
+            if (!GAS_CHAT_URL) {
+                status.className = 'text-[10px] font-bold text-emerald-600 flex items-center gap-1 mt-0.5';
+                status.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready for Robux delivery';
+                return;
+            }
+
+            avatarDebounce = setTimeout(async () => {
+                try {
+                    const res = await fetch(GAS_CHAT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'roblox_avatar', username: val })
+                    });
+                    const data = await res.json();
+                    if (data.ok && data.avatarUrl) {
+                        img.src = data.avatarUrl;
+                        img.onload = () => {
+                            img.classList.remove('hidden');
+                            img.classList.add('avatar-pop');
+                            initial.classList.add('hidden');
+                        };
+                        preview.classList.add('avatar-verified');
+                        displayName.textContent = data.displayName || val;
+                        handle.textContent = '@' + (data.username || val);
+                        isRobloxVerified = true;
+                        verifiedRobloxUsername = String(data.username || val).toLowerCase();
+                        status.className = 'text-[10px] font-bold text-emerald-600 flex items-center gap-1 mt-0.5';
+                        status.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Verified Roblox Account ✓';
+                    } else {
+                        isRobloxVerified = false;
+                        verifiedRobloxUsername = '';
+                        preview.classList.remove('avatar-verified');
+                        status.className = 'text-[10px] font-bold text-rose-600 flex items-center gap-1 mt-0.5';
+                        const errDetail = data.error ? `Error: ${data.error}` : (data.notFound ? 'Account not found — paki-check ang spelling' : 'Could not verify (try again)');
+                        status.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> ${errDetail}`;
+                    }
+                } catch (e) {
+                    isRobloxVerified = false;
+                    verifiedRobloxUsername = '';
+                    preview.classList.remove('avatar-verified');
+                    status.className = 'text-[10px] font-bold text-emerald-600 flex items-center gap-1 mt-0.5';
+                    status.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready for Robux delivery';
+                }
+            }, 600);
+        }
+
+        function openToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0', '-translate-y-2');
+            t.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                t.classList.add('opacity-0', '-translate-y-2');
+                t.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        function buildSnow() {
+            const layer = document.getElementById('snow-layer');
+            layer.innerHTML = '';
+            const flakeCount = window.innerWidth < 768 ? 10 : 28;
+            for (let i = 0; i < flakeCount; i++) {
+                const f = document.createElement('div');
+                f.className = 'snowflake';
+                const size = 3 + Math.random() * 5;
+                f.style.width = size + 'px';
+                f.style.height = size + 'px';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.animationDuration = (7 + Math.random() * 9) + 's';
+                f.style.animationDelay = (-Math.random() * 12) + 's';
+                f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+                layer.appendChild(f);
+            }
+        }
+
+        function robuxCoinSvg() {
+            return `
+                <svg class="robux-coin w-9 h-9 mx-auto drop-shadow" viewBox="0 0 40 40" fill="none">
+                    <defs>
+                        <linearGradient id="goldCoin" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="20" cy="20" r="18" fill="url(#goldCoin)" stroke="#fef08a" stroke-width="2"/>
+                    <path d="M20 9L29 14.2V25.8L20 31L11 25.8V14.2L20 9Z" fill="#78350f"/>
+                    <rect x="16.5" y="16.5" width="7" height="7" rx="1" fill="#fde047"/>
+                </svg>
+            `;
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('packages-grid');
+            grid.innerHTML = ROBUX_PACKAGES.map((amount, idx) => {
+                const isSoldOut = packageStock[amount] === false;
+                const isSel = amount === selectedAmount && !isSoldOut;
+                const price = formatPHP(amount * RATE_PER_ROBUX);
+                const enterClass = !hasRenderedPackages ? 'pkg-enter' : '';
+                const delayStyle = !hasRenderedPackages ? `style="animation-delay:${idx * 0.035}s"` : '';
+                return `
+                    <button type="button" ${isSoldOut ? 'disabled' : `onclick="selectPackage(${amount})"`} ${delayStyle} class="pkg-card ${enterClass} ${isSel ? 'selected' : ''} ${isSoldOut ? 'opacity-50 grayscale cursor-not-allowed' : ''} rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-center space-y-1.5">
+                        ${isSoldOut
+                            ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold shadow">SOLD OUT</span>`
+                            : `<span class="pkg-check absolute top-2 right-2 w-5 h-5 rounded-full bg-royal-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✓</span>`
+                        }
+                        ${robuxCoinSvg()}
+                        <div class="text-sm font-extrabold text-navy-900">${amount.toLocaleString()} Robux</div>
+                        <div class="text-xs font-extrabold ${isSoldOut ? 'text-rose-600' : 'text-royal-600'}">${isSoldOut ? 'Out of Stock' : price}</div>
+                    </button>
+                `;
+            }).join('');
+            hasRenderedPackages = true;
+        }
+
+        function selectPackage(amount) {
+            if (packageStock[amount] === false) return;
+            selectedAmount = amount;
+            renderPackages();
+            updateSummary(true);
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.getElementById('pay-gcash').classList.toggle('selected', method === 'GCash');
+            document.getElementById('pay-maya').classList.toggle('selected', method === 'Maya');
+            updateSummary(true);
+        }
+
+        function updateSummary(pulse = false) {
+            const el = document.getElementById('cta-summary');
+            const total = formatPHP(selectedAmount * RATE_PER_ROBUX);
+            el.textContent = `${selectedAmount.toLocaleString()} Robux • ${total}`;
+            if (pulse) {
+                el.classList.remove('price-pulse');
+                void el.offsetWidth;
+                el.classList.add('price-pulse');
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+            if (id === 'track-modal') loadMyOrders();
+            if (id === 'login-modal') {
+                updateLoginModalView();
+                initGoogleSignIn();
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('open');
+        }
+
+        function closePaymentModal() {
+            closeModal('payment-modal');
+        }
+
+        async function openPaymentModal() {
+            requireFreshLogin(600);
+            if (!currentUserEmail) {
+                openToast('Mag-login muna bago bumili ng Robux!');
+                openModal('login-modal');
+                return;
+            }
+
+            await checkUnratedCompletedOrders();
+            if (pendingVouchOrder) {
+                openVouchModal(pendingVouchOrder);
+                openToast('I-rate muna ang huli mong completed order bago mag-order ulit.');
+                return;
+            }
+
+            const usernameInput = document.getElementById('roblox-username');
+            const user = usernameInput ? usernameInput.value.trim().replace(/^@/, '') : '';
+            if (user.length < 3) {
+                openToast('Ilagay muna ang iyong valid Roblox username!');
+                if (usernameInput) usernameInput.focus();
+                return;
+            }
+            if (!isRobloxVerified || verifiedRobloxUsername !== user.toLowerCase()) {
+                openToast('Hintayin munang lumabas ang tamang Roblox profile mo bago mag-Buy Now!');
+                if (usernameInput) usernameInput.focus();
+                return;
+            }
+
+            const ageCheckbox = document.getElementById('age-confirm-checkbox');
+            if (ageCheckbox) ageCheckbox.checked = false;
+            updateWarningButtons();
+            openModal('age-warning-modal');
+        }
+
+        function updateWarningButtons() {
+            const ageCb = document.getElementById('age-confirm-checkbox');
+            const ageBtn = document.getElementById('age-next-btn');
+            if (ageCb && ageBtn) {
+                ageBtn.disabled = !ageCb.checked;
+                ageBtn.className = ageCb.checked
+                    ? 'flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-sm cursor-pointer'
+                    : 'flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed';
+            }
+
+            const limitCb = document.getElementById('limit-confirm-checkbox');
+            const limitBtn = document.getElementById('limit-next-btn');
+            if (limitCb && limitBtn) {
+                limitBtn.disabled = !limitCb.checked;
+                limitBtn.className = limitCb.checked
+                    ? 'flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-sm cursor-pointer'
+                    : 'flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed';
+            }
+
+            const finalCb = document.getElementById('final-confirm-checkbox');
+            const finalBtn = document.getElementById('final-confirm-btn');
+            if (finalCb && finalBtn) {
+                finalBtn.disabled = !finalCb.checked;
+                finalBtn.className = finalCb.checked
+                    ? 'flex-1 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold transition shadow-sm cursor-pointer'
+                    : 'flex-1 py-2.5 rounded-xl bg-slate-300 text-slate-500 text-xs font-extrabold transition cursor-not-allowed';
+            }
+        }
+
+        function confirmAgeAndProceed() {
+            const ageCheckbox = document.getElementById('age-confirm-checkbox');
+            if (!ageCheckbox || !ageCheckbox.checked) {
+                openToast('I-check muna ang confirmation na 16+ years old na ang Roblox account mo.');
+                return;
+            }
+
+            closeModal('age-warning-modal');
+
+            // Setup and open Warning 2 of 3: Daily Limit & No Refund
+            const limitAmtEl = document.getElementById('limit-modal-amount');
+            if (limitAmtEl) limitAmtEl.textContent = `${selectedAmount.toLocaleString()} Robux`;
+            const limitCheckbox = document.getElementById('limit-confirm-checkbox');
+            if (limitCheckbox) limitCheckbox.checked = false;
+            updateWarningButtons();
+            openModal('limit-warning-modal');
+        }
+
+        function confirmLimitAndProceed() {
+            const limitCheckbox = document.getElementById('limit-confirm-checkbox');
+            if (!limitCheckbox || !limitCheckbox.checked) {
+                openToast('I-check muna ang Daily Limit confirmation bago magpatuloy.');
+                return;
+            }
+
+            closeModal('limit-warning-modal');
+
+            // Setup and open Warning 3 of 3: Final Double Check
+            const usernameInput = document.getElementById('roblox-username');
+            const user = usernameInput ? usernameInput.value.trim().replace(/^@/, '') : '';
+            const finalUserEl = document.getElementById('final-check-username');
+            const finalAmtEl = document.getElementById('final-check-amount');
+            if (finalUserEl) finalUserEl.textContent = '@' + user;
+            if (finalAmtEl) finalAmtEl.textContent = `${selectedAmount.toLocaleString()} Robux`;
+            const finalCheckbox = document.getElementById('final-confirm-checkbox');
+            if (finalCheckbox) finalCheckbox.checked = false;
+            updateWarningButtons();
+            openModal('final-check-modal');
+        }
+
+        function confirmFinalAndShowQR() {
+            const finalCheckbox = document.getElementById('final-confirm-checkbox');
+            if (!finalCheckbox || !finalCheckbox.checked) {
+                openToast('I-check muna ang final confirmation bago makita ang Payment QR.');
+                return;
+            }
+
+            closeModal('final-check-modal');
+
+            const usernameInput = document.getElementById('roblox-username');
+            const user = usernameInput ? usernameInput.value.trim().replace(/^@/, '') : '';
+
+            document.getElementById('payment-step-form').classList.remove('hidden');
+            const rec = document.getElementById('payment-step-receipt');
+            rec.classList.add('hidden');
+            rec.classList.remove('receipt-animate');
+
+            document.getElementById('pay-modal-title').textContent = 'Complete Payment';
+            document.getElementById('pay-modal-subtitle').textContent = 'Scan QR and upload your payment screenshot';
+
+            document.getElementById('modal-username').textContent = '@' + user;
+            document.getElementById('modal-robux').textContent = `${selectedAmount.toLocaleString()} Robux`;
+            document.getElementById('modal-total').textContent = formatPHP(selectedAmount * RATE_PER_ROBUX);
+            document.getElementById('qr-method-label').textContent = selectedPayment;
+            document.getElementById('payment-qr-img').src = PAYMENT_QR[selectedPayment] || 'gcash-qr.jpg';
+
+            removeScreenshot();
+            openModal('payment-modal');
+        }
+
+        function saveQrCode() {
+            const src = PAYMENT_QR[selectedPayment] || 'gcash-qr.jpg';
+            const link = document.createElement('a');
+            link.href = src;
+            link.download = `kazuma-shop-${selectedPayment.toLowerCase()}-qr.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            openToast(`Downloading ${selectedPayment} QR code...`);
+        }
+
+        function removeScreenshot() {
+            uploadedScreenshotFile = null;
+            detectedRefNumber = '';
+            isScanningOCR = false;
+            isDuplicateRef = false;
+            const input = document.getElementById('ss-file-input');
+            if (input) input.value = '';
+
+            document.getElementById('ss-dropzone').classList.remove('hidden');
+            document.getElementById('ss-preview-box').classList.add('hidden');
+            document.getElementById('ocr-detected-badge').classList.add('hidden');
+
+            const btn = document.getElementById('submit-order-btn');
+            btn.disabled = true;
+            btn.textContent = 'Upload Screenshot to Continue';
+            btn.className = 'w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition cursor-not-allowed';
+        }
+
+        async function handleScreenshotUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            uploadedScreenshotFile = file;
+            detectedRefNumber = '';
+            isScanningOCR = true;
+            isDuplicateRef = false;
+
+            const previewBox = document.getElementById('ss-preview-box');
+            const dropzone = document.getElementById('ss-dropzone');
+            const img = document.getElementById('ss-preview-img');
+            const nameEl = document.getElementById('ss-file-name');
+            const statusText = document.getElementById('ocr-status-text');
+            const progressBar = document.getElementById('ocr-progress-bar');
+            const badge = document.getElementById('ocr-detected-badge');
+            const btn = document.getElementById('submit-order-btn');
+
+            dropzone.classList.add('hidden');
+            previewBox.classList.remove('hidden');
+            badge.classList.add('hidden');
+            nameEl.textContent = file.name;
+            statusText.textContent = 'Scanning receipt for Reference No...';
+            statusText.className = 'text-[11px] font-semibold text-royal-600 mt-0.5';
+            progressBar.style.width = '15%';
+
+            btn.disabled = true;
+            btn.textContent = 'Scanning Receipt...';
+            btn.className = 'w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-sm transition cursor-not-allowed';
+
+            const reader = new FileReader();
+            reader.onload = e => { img.src = e.target.result; };
+            reader.readAsDataURL(file);
+
+            try {
+                if (window.Tesseract) {
+                    // Preprocess image on canvas (resize + grayscale + contrast boost) for better mobile OCR accuracy
+                    const preprocessImage = (imgFile) => new Promise((resolve) => {
+                        const imgEl = new Image();
+                        const url = URL.createObjectURL(imgFile);
+                        imgEl.onload = () => {
+                            try {
+                                const maxW = 1100;
+                                const scale = imgEl.width > maxW ? (maxW / imgEl.width) : 1;
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.round(imgEl.width * scale);
+                                canvas.height = Math.round(imgEl.height * scale);
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+
+                                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                                const d = imgData.data;
+                                for (let i = 0; i < d.length; i += 4) {
+                                    // Convert to grayscale and boost contrast
+                                    const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                                    const boosted = gray > 165 ? 255 : (gray < 105 ? 0 : Math.min(255, Math.max(0, (gray - 128) * 1.6 + 128)));
+                                    d[i] = d[i + 1] = d[i + 2] = boosted;
+                                }
+                                ctx.putImageData(imgData, 0, 0);
+                                URL.revokeObjectURL(url);
+                                resolve(canvas.toDataURL('image/png'));
+                            } catch (e) {
+                                URL.revokeObjectURL(url);
+                                resolve(imgFile);
+                            }
+                        };
+                        imgEl.onerror = () => {
+                            URL.revokeObjectURL(url);
+                            resolve(imgFile);
+                        };
+                        imgEl.src = url;
+                    });
+
+                    const processedImg = await preprocessImage(file);
+                    const result = await Tesseract.recognize(processedImg, 'eng', {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                progressBar.style.width = Math.max(20, Math.round(m.progress * 100)) + '%';
+                            }
+                        }
+                    });
+                    const rawText = result.data.text || '';
+                    const upperText = rawText.toUpperCase();
+                    let foundRef = '';
+
+                    if (selectedPayment === 'GCash') {
+                        const normalizedGcash = upperText.replace(/[OQ]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5');
+                        const gcashLabel = normalizedGcash.match(/(?:REF\.?\s*N[0O]\.?|REFERENCE\s*N[0O]\.?)\s*[:#\-]?\s*(\d[\d\s]{8,20})/);
+                        if (gcashLabel && gcashLabel[1]) {
+                            const digits = gcashLabel[1].replace(/\D/g, '');
+                            if (digits.length >= 10 && digits.length <= 15) {
+                                foundRef = digits;
+                            }
+                        }
+                        if (!foundRef) {
+                            const gcashStrict = normalizedGcash.match(/\b(\d{4}\s?\d{3}\s?\d{6}|\d{13})\b/);
+                            const gcashFallback = normalizedGcash.match(/\b(\d{10,15})\b/);
+                            if (gcashStrict) {
+                                foundRef = gcashStrict[1].replace(/\s+/g, '');
+                            } else if (gcashFallback) {
+                                foundRef = gcashFallback[1];
+                            }
+                        }
+                    } else {
+                        const mayaLabel = upperText.match(/(?:REFERENCE\s*ID|REF\.?\s*ID|REFERENCE\s*(?:NO\.?|NUMBER)|REF\.?\s*(?:NO\.?|NUMBER)?|TRANSACTION\s*(?:ID|NO\.?))\s*[:#\-]?\s*([A-Z0-9][A-Z0-9\-\s]{6,24})/i);
+                        if (mayaLabel && mayaLabel[1]) {
+                            const linePart = mayaLabel[1].split('\n')[0].replace(/[\s\-]/g, '');
+                            if (linePart.length >= 8 && linePart.length <= 22 && /\d/.test(linePart)) {
+                                foundRef = linePart;
+                            }
+                        }
+                        if (!foundRef) {
+                            const mayaHyphen = upperText.match(/\b([A-Z0-9]{4}(?:[\-\s][A-Z0-9]{4}){2,3})\b/);
+                            const mayaAlphaNum = upperText.match(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,20}\b/);
+                            const mayaNumeric = upperText.match(/\b(\d{10,16})\b/);
+                            if (mayaHyphen) {
+                                foundRef = mayaHyphen[1].replace(/[\s\-]/g, '');
+                            } else if (mayaAlphaNum) {
+                                foundRef = mayaAlphaNum[0];
+                            } else if (mayaNumeric) {
+                                foundRef = mayaNumeric[1];
+                            }
+                        }
+                    }
+
+                    if (foundRef) {
+                        detectedRefNumber = foundRef;
+                        statusText.textContent = 'Checking if Reference No. was already used...';
+                        statusText.className = 'text-[11px] font-semibold text-royal-600 mt-0.5';
+
+                        if (GAS_CHAT_URL) {
+                            try {
+                                const chkRes = await fetch(GAS_CHAT_URL, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                    body: JSON.stringify({ action: 'check_ref', ref: detectedRefNumber })
+                                });
+                                const chkData = await chkRes.json();
+                                if (chkData.ok && chkData.duplicate) {
+                                    isDuplicateRef = true;
+                                    statusText.textContent = 'Duplicate receipt detected!';
+                                    statusText.className = 'text-[11px] font-semibold text-rose-600 mt-0.5';
+                                    badge.textContent = `✕ Ref No. ${detectedRefNumber} was already used (Order ${chkData.orderId || ''})`;
+                                    badge.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                                    badge.classList.remove('hidden');
+                                    return;
+                                }
+                            } catch (chkErr) {}
+                        }
+
+                        statusText.textContent = 'Reference ID verified!';
+                        statusText.className = 'text-[11px] font-semibold text-emerald-600 mt-0.5';
+                        badge.textContent = selectedPayment === 'Maya' ? `✓ Reference ID: ${detectedRefNumber}` : `✓ Ref No: ${detectedRefNumber}`;
+                        badge.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                        badge.classList.remove('hidden');
+                    } else {
+                        statusText.textContent = 'Reference No. not found! Mag-upload ng mas malinaw na receipt.';
+                        statusText.className = 'text-[11px] font-semibold text-rose-600 mt-0.5';
+                        badge.textContent = '✕ No Reference No. detected. Bawal mag-submit.';
+                        badge.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                        badge.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {
+                statusText.textContent = 'Could not read receipt. Mag-upload ng mas malinaw na screenshot.';
+                statusText.className = 'text-[11px] font-semibold text-rose-600 mt-0.5';
+                badge.textContent = '✕ No Reference No. detected. Bawal mag-submit.';
+                badge.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                badge.classList.remove('hidden');
+            } finally {
+                progressBar.style.width = '100%';
+                isScanningOCR = false;
+                if (isDuplicateRef) {
+                    btn.disabled = true;
+                    btn.textContent = 'Duplicate Receipt Blocked';
+                    btn.className = 'w-full py-3.5 rounded-xl bg-rose-200 text-rose-700 font-extrabold text-sm transition cursor-not-allowed';
+                } else if (!detectedRefNumber) {
+                    btn.disabled = true;
+                    btn.textContent = 'No Reference No. Detected';
+                    btn.className = 'w-full py-3.5 rounded-xl bg-rose-200 text-rose-700 font-extrabold text-sm transition cursor-not-allowed';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Submit Order';
+                    btn.className = 'w-full py-3.5 rounded-xl bg-royal-600 hover:bg-royal-500 text-white font-extrabold text-sm transition shadow-lg cursor-pointer';
+                }
+            }
+        }
+
+        function decodeJwtResponse(token) {
+            const base64Url = token.split('.')[1];
+            let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            while (base64.length % 4) {
+                base64 += '=';
+            }
+            const binary = atob(base64);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            const jsonPayload = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonPayload);
+        }
+
+        // Google ID token (expires after about 1 hour)
+        function getIdToken(minSeconds = 0) {
+            const token = localStorage.getItem('kazuma_id_token') || '';
+            try {
+                if (decodeJwtResponse(token).exp * 1000 > Date.now() + minSeconds * 1000) return token;
+            } catch (e) {}
+            return '';
+        }
+
+        function requireFreshLogin(minSeconds = 0) {
+            if (currentUserEmail && !getIdToken(minSeconds)) {
+                currentUserEmail = '';
+                localStorage.removeItem('kazuma_user_email');
+                localStorage.removeItem('kazuma_id_token');
+                document.getElementById('nav-account-label').textContent = 'Login';
+            }
+        }
+
+        function handleGoogleCredential(response) {
+            try {
+                if (!response || !response.credential) {
+                    throw new Error('No credential received');
+                }
+                const payload = decodeJwtResponse(response.credential);
+                const email = String(payload.email || '').toLowerCase();
+                if (!email.endsWith('@gmail.com') || !payload.email_verified) {
+                    openToast('Verified @gmail.com account lang ang pwede.');
+                    return;
+                }
+                localStorage.setItem('kazuma_id_token', response.credential);
+                currentUserEmail = email;
+                localStorage.setItem('kazuma_user_email', email);
+                document.getElementById('nav-account-label').textContent = (payload.given_name || email.split('@')[0]);
+                closeModal('login-modal');
+                openToast(`Welcome, ${payload.given_name || email.split('@')[0]}! ✓`);
+            } catch (e) {
+                console.error('Google Sign-In Error:', e);
+                openToast('Google Sign-In failed. Try again.');
+            }
+        }
+
+        function initGoogleSignIn() {
+            const note = document.getElementById('google-setup-note');
+            const container = document.getElementById('google-signin-btn');
+            if (!container) return;
+
+            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
+                if (note) note.classList.remove('hidden');
+                return;
+            }
+            if (note) note.classList.add('hidden');
+
+            if (window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: handleGoogleCredential
+                });
+                container.innerHTML = '';
+                window.google.accounts.id.renderButton(container, {
+                    theme: 'outline',
+                    size: 'large',
+                    width: 280,
+                    text: 'continue_with',
+                    shape: 'pill'
+                });
+            }
+        }
+
+        function updateLoginModalView() {
+            const formView = document.getElementById('login-form-view');
+            const accountView = document.getElementById('login-account-view');
+            const emailDisplay = document.getElementById('logged-in-email-display');
+            const errEl = document.getElementById('login-error');
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+            if (currentUserEmail) {
+                formView.classList.add('hidden');
+                accountView.classList.remove('hidden');
+                emailDisplay.textContent = currentUserEmail;
+            } else {
+                formView.classList.remove('hidden');
+                accountView.classList.add('hidden');
+            }
+        }
+
+        function logoutUser() {
+            currentUserEmail = '';
+            localStorage.removeItem('kazuma_user_email');
+            localStorage.removeItem('kazuma_id_token');
+            document.getElementById('nav-account-label').textContent = 'Login';
+            updateLoginModalView();
+            closeModal('login-modal');
+            openToast('Signed out na.');
+        }
+
+        function submitOrder() {
+            if (!uploadedScreenshotFile || isScanningOCR || isDuplicateRef || !detectedRefNumber) {
+                if (!detectedRefNumber && !isScanningOCR && !isDuplicateRef) {
+                    openToast('Walang na-detect na Reference No. Paki-upload ng mas malinaw na receipt.');
+                }
+                return;
+            }
+            const usernameInput = document.getElementById('roblox-username');
+            const user = usernameInput ? usernameInput.value.trim().replace(/^@/, '') : '';
+            if (user.length < 3 || !isRobloxVerified || verifiedRobloxUsername !== user.toLowerCase()) {
+                openToast('Siguraduhing verified at lumabas na ang tamang Roblox profile mo!');
+                closePaymentModal();
+                if (usernameInput) usernameInput.focus();
+                return;
+            }
+            const orderId = 'KZ-2026-' + Math.floor(1000 + Math.random() * 9000);
+            const dateStr = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+            const totalStr = formatPHP(selectedAmount * RATE_PER_ROBUX);
+            const refStr = detectedRefNumber || 'Pending manual check (SS attached)';
+
+            const orderPayload = {
+                action: 'order',
+                orderId,
+                date: dateStr,
+                username: '@' + user,
+                robux: `${selectedAmount.toLocaleString()} Robux`,
+                method: selectedPayment,
+                ref: detectedRefNumber ? `'${detectedRefNumber}` : refStr,
+                total: totalStr,
+                status: 'Pending',
+                email: currentUserEmail || ''
+            };
+
+            recentOrders[orderId] = orderPayload;
+            localStorage.setItem('kazuma_orders', JSON.stringify(recentOrders));
+
+            if (GAS_CHAT_URL) {
+                fetch(GAS_CHAT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ ...orderPayload, idToken: getIdToken() })
+                }).catch(() => {});
+            }
+
+            document.getElementById('rec-order-id').textContent = orderId;
+            document.getElementById('rec-date').textContent = dateStr;
+            document.getElementById('rec-username').textContent = '@' + user;
+            document.getElementById('rec-robux').textContent = `${selectedAmount.toLocaleString()} Robux`;
+            document.getElementById('rec-method').textContent = selectedPayment;
+            document.getElementById('rec-ref').textContent = refStr;
+            document.getElementById('rec-total').textContent = totalStr;
+
+            currentReceiptText = `kazuma.shop Receipt\nOrder ID: ${orderId}\nDate: ${dateStr}\nRoblox User: @${user}\nPackage: ${selectedAmount.toLocaleString()} Robux\nPayment: ${selectedPayment}\nRef No: ${refStr}\nTotal Paid: ${totalStr}\nStatus: Pending`;
+
+            document.getElementById('payment-step-form').classList.add('hidden');
+            const rec = document.getElementById('payment-step-receipt');
+            rec.classList.remove('hidden');
+            rec.classList.add('receipt-animate');
+            document.getElementById('pay-modal-title').textContent = 'Official Receipt';
+            document.getElementById('pay-modal-subtitle').textContent = 'Save or screenshot for your copy';
+        }
+
+        function copyOrderDetails() {
+            const temp = document.createElement('textarea');
+            temp.value = currentReceiptText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const btn = document.getElementById('copy-receipt-btn');
+            btn.textContent = 'Copied! ✓';
+            setTimeout(() => btn.textContent = 'Copy Order Details', 1800);
+        }
+
+        function getStatusBadge(status) {
+            const s = String(status || 'Pending').toLowerCase();
+            if (s.includes('complete') || s.includes('done') || s.includes('success')) {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Complete</span>`;
+            }
+            if (s.includes('process')) {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 border border-blue-200">In Process</span>`;
+            }
+            if (s.includes('cancel') || s.includes('reject') || s.includes('invalid')) {
+                return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200">Cancel</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">Pending</span>`;
+        }
+
+        function renderOrderCard(o) {
+            const rawStatus = String(o.status || 'Pending');
+            const isCancel = rawStatus.toLowerCase().includes('cancel');
+            const cancelReason = rawStatus.includes(' - ')
+                ? rawStatus.split(' - ').slice(1).join(' - ').trim()
+                : 'Walang totoong payment na na-receive o ibang receipt ang na-send.';
+            const cancelNote = isCancel
+                ? `<div class="text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-2 py-1 mt-1">${cancelReason}</div>`
+                : '';
+            return `
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-navy-900">${o.orderId}</span>
+                        ${getStatusBadge(o.status)}
+                    </div>
+                    <div class="text-slate-600 font-medium"><strong>${o.username}</strong> • ${o.robux}</div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                        <span>${o.method} • <strong class="text-royal-600">${o.total}</strong></span>
+                        <span>${o.date || ''}</span>
+                    </div>
+                    ${cancelNote}
+                </div>
+            `;
+        }
+
+        async function loadMyOrders() {
+            const sec = document.getElementById('my-orders-section');
+            const list = document.getElementById('my-orders-list');
+            const emailLabel = document.getElementById('my-orders-email');
+            if (!sec || !list) return;
+            requireFreshLogin();
+
+            if (!currentUserEmail) {
+                sec.classList.add('hidden');
+                return;
+            }
+
+            sec.classList.remove('hidden');
+            emailLabel.textContent = currentUserEmail.split('@')[0];
+            list.innerHTML = `<div class="text-[11px] font-semibold text-slate-500 py-2">Loading your orders...</div>`;
+
+            let orders = Object.values(recentOrders)
+                .filter(o => (o.email || '').toLowerCase() === currentUserEmail.toLowerCase())
+                .reverse();
+
+            if (GAS_CHAT_URL) {
+                try {
+                    const response = await fetch(GAS_CHAT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'my_orders', email: currentUserEmail, idToken: getIdToken() })
+                    });
+                    const data = await response.json();
+                    if (data.ok && Array.isArray(data.orders) && data.orders.length > 0) {
+                        orders = data.orders;
+                    }
+                } catch (err) {}
+            }
+
+            if (orders.length === 0) {
+                list.innerHTML = `<div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">Wala ka pang orders sa account na ito.</div>`;
+                return;
+            }
+
+            list.innerHTML = orders.map(renderOrderCard).join('');
+        }
+
+        async function lookupOrder() {
+            const id = document.getElementById('track-input').value.trim().toUpperCase();
+            const res = document.getElementById('track-result');
+            res.classList.remove('hidden');
+
+            if (!id) {
+                res.innerHTML = `<div class="font-bold text-rose-600">Please enter an Order ID.</div>`;
+                return;
+            }
+
+            res.innerHTML = `<div class="font-semibold text-slate-500">Checking order status...</div>`;
+
+            if (GAS_CHAT_URL) {
+                try {
+                    const response = await fetch(GAS_CHAT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'track', orderId: id })
+                    });
+                    const data = await response.json();
+                    if (data.ok && data.order) {
+                        res.innerHTML = renderOrderCard(data.order);
+                        return;
+                    }
+                } catch (err) {}
+            }
+
+            if (recentOrders[id]) {
+                res.innerHTML = renderOrderCard(recentOrders[id]);
+            } else {
+                res.innerHTML = `<div class="font-bold text-rose-600">Order ID not found.</div><div class="text-slate-500">I-check ang format (e.g. KZ-2026-1234).</div>`;
+            }
+        }
+
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('open');
+        }
+
+        function appendChatBubble(html, isUser = false) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            if (isUser) {
+                div.className = 'flex justify-end';
+                div.innerHTML = `<div class="max-w-[82%] bg-gradient-to-br from-royal-600 to-navy-800 text-white rounded-2xl rounded-tr-sm px-3 py-2 font-medium shadow-sm">${html}</div>`;
+            } else {
+                div.className = 'flex gap-2 items-start';
+                div.innerHTML = `<div class="w-6 h-6 rounded-full bg-navy-800 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">K</div><div class="max-w-[84%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-700 font-medium shadow-sm">${html}</div>`;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const box = document.getElementById('chat-messages');
+            const id = 'typing-indicator';
+            if (document.getElementById(id)) return;
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex gap-2 items-start';
+            div.innerHTML = `<div class="w-6 h-6 rounded-full bg-navy-800 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">K</div><div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 flex items-center gap-1 shadow-sm"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function getInstantBotReply(msg) {
+            const q = msg.toLowerCase();
+            if (/(hour|oras|tagal|hanggang ngayon|wala pa rin|wala parin|busy|matagal)/.test(q)) {
+                return `Pasensya na sa paghihintay! Baka <strong>busy pa o naka-rest ang admin</strong> kaya hindi pa ito naise-send sa iyong Roblox account. I-send mo lang dito ang <strong>Order ID (KZ-2026-XXXX)</strong> o screenshot mo para ma-prioritize agad pagka-online!`;
+            }
+            if (/(rate|price|presyo|magkano|cost|how much|php|rbx)/.test(q)) {
+                return `Fix rate namin ay <strong>₱0.65 per Robux</strong> (zero fees)!<br>• 50 Robux = ₱32.50<br>• 100 Robux = ₱65.00<br>• 500 Robux = ₱325.00<br>• 1,000 Robux = ₱650.00`;
+            }
+            if (/(legit|scam|totoo|safe|tiwala|proof)/.test(q)) {
+                return `100% legit ang <strong>kazuma.shop</strong>! Hindi namin hinihingi ang password mo — <strong>Roblox username</strong> lang ang kailangan para safe ang account mo.`;
+            }
+            if (/(gcash|maya|bayad|pay|qr|ss|screenshot|ocr|ref)/.test(q)) {
+                return `Pwede magbayad gamit ang <strong>GCash o Maya</strong> (i-scan o i-save ang QR code). Pagkatapos, <strong>i-upload lang ang screenshot</strong> — automatic na babasahin ng system ang Reference No.!`;
+            }
+            if (/(track|status|order|dumating|dumadating|nasaan|delivery)/.test(q)) {
+                const statusNote = isAdminOnline
+                    ? `Normal processing time ay <strong>1–5 minutes</strong>.`
+                    : `Naka-<strong>Offline / Rest</strong> ang admin ngayon — ipo-process agad ito pagka-online!`;
+                return `${statusNote} I-check ang <strong>KZ-2026-XXXX</strong> Order ID mo sa <strong>Track Order</strong> button sa itaas.`;
+            }
+            if (/(refund|mali|wrong|cancel|palit|change)/.test(q)) {
+                return `Kung nagkamali ng username o kailangan ng refund, i-send agad dito ang <strong>Order ID</strong> at tamang Roblox username habang <em>Pending</em> pa ang order mo.`;
+            }
+            return `Pwede kitang tulungan sa <strong>Rates</strong>, <strong>Payment & SS</strong>, <strong>Track Order</strong>, <strong>Legit?</strong>, o <strong>Refund / Wrong User</strong>. I-tap lang ang buttons sa baba o mag-type ng tanong!`;
+        }
+
+        async function sendChatMessage(overrideText = null) {
+            const input = document.getElementById('chat-input');
+            const text = (overrideText !== null ? overrideText : input.value).trim();
+            if (!text) return;
+            if (overrideText === null) input.value = '';
+            appendChatBubble(text, true);
+            showTypingIndicator();
+
+            if (GAS_CHAT_URL) {
+                try {
+                    const res = await fetch(GAS_CHAT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'chat', message: text })
+                    });
+                    const data = await res.json();
+                    removeTypingIndicator();
+                    appendChatBubble(data.reply || getInstantBotReply(text), false);
+                    return;
+                } catch (e) {}
+            }
+            setTimeout(() => {
+                removeTypingIndicator();
+                appendChatBubble(getInstantBotReply(text), false);
+            }, 650);
+        }
+
+        function sendQuickReply(label) {
+            sendChatMessage(label);
+        }
+
+        function handleChatPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                appendChatBubble(`<img src="${e.target.result}" alt="Uploaded photo" class="rounded-lg max-w-[180px] max-h-[180px] object-cover border border-white/20" />`, true);
+                showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    appendChatBubble(`Na-receive namin ang photo mo! Kung payment screenshot o issue ito, paki-send na rin ang <strong>Order ID (KZ-2026-XXXX)</strong> para ma-check agad ng admin.`, false);
+                }, 700);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function applyAdminStatus() {
+            const btn = document.getElementById('admin-status-btn');
+            const dot = document.getElementById('admin-status-dot');
+            const text = document.getElementById('admin-status-text');
+            const chatStatus = document.getElementById('chat-admin-status');
+            const chatDot = document.getElementById('chat-status-dot');
+            const chatText = document.getElementById('chat-status-text');
+
+            if (isAdminOnline) {
+                btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-bold text-[11px] flex items-center gap-1.5 shrink-0 select-none';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.textContent = 'Online';
+                if (chatStatus) chatStatus.className = 'text-[11px] font-semibold text-emerald-300 flex items-center gap-1';
+                if (chatDot) chatDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                if (chatText) chatText.textContent = 'Online • Instant Reply';
+            } else {
+                btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-100 font-bold text-[11px] flex items-center gap-1.5 shrink-0 select-none';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                text.textContent = 'Offline';
+                if (chatStatus) chatStatus.className = 'text-[11px] font-semibold text-rose-300 flex items-center gap-1';
+                if (chatDot) chatDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                if (chatText) chatText.textContent = 'Offline / Rest • Auto-Reply';
+            }
+        }
+
+        async function fetchStoreStatus() {
+            if (!GAS_CHAT_URL) return;
+            try {
+                const res = await fetch(GAS_CHAT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'get_status' })
+                });
+                const data = await res.json();
+                if (data.ok && typeof data.status === 'string') {
+                    isAdminOnline = data.status.toLowerCase() === 'online';
+                    applyAdminStatus();
+                }
+                if (data.ok && data.stock && typeof data.stock === 'object') {
+                    packageStock = data.stock;
+                    renderPackages();
+                }
+            } catch (e) {}
+        }
+
+        function applyDarkMode(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            const moon = document.getElementById('theme-icon-moon');
+            const sun = document.getElementById('theme-icon-sun');
+            if (moon && sun) {
+                moon.classList.toggle('hidden', isDark);
+                sun.classList.toggle('hidden', !isDark);
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = !document.body.classList.contains('dark-mode');
+            applyDarkMode(isDark);
+            localStorage.setItem('kazuma_dark_mode', isDark ? '1' : '0');
+        }
+
+        function maskUsername(name) {
+            const clean = String(name || 'buyer').replace(/^@/, '');
+            if (clean.length <= 2) return '@' + clean[0] + '*';
+            return '@' + clean.slice(0, 2) + '***' + clean.slice(-1);
+        }
+
+        function maskEmail(email) {
+            const clean = String(email || '').trim().toLowerCase();
+            if (!clean || !clean.includes('@')) return '';
+            const parts = clean.split('@');
+            const local = parts[0];
+            const domain = parts[1];
+            const visible = local.length <= 2 ? local[0] : local.slice(0, 2);
+            const endChar = local.length > 3 ? local.slice(-1) : '';
+            return `${visible}***${endChar}@${domain}`;
+        }
+
+        const BASE_ORDER_COUNT = 1808;
+        const BASE_VOUCH_COUNT = 1100;
+        const BASE_STAR_AVERAGE = 4.9;
+        const SEEDED_VOUCH_COMMENTS = [
+            'Legit, dumating agad yung Robux ko.',
+            'Smooth transaction, 10 out of 10 seller.',
+            'Trusted seller, dito na ako lagi nagpapa load.',
+            'Fast delivery, 2 mins lang na receive ko na.',
+            'Super legit at mura pa kumpara sa iba.',
+            'Salamat po, safe na safe, username lang hiningi.',
+            'Smooth lang ng process, automatic pa yung Ref No.',
+            'Legit, order ulit ako next week.',
+            'Trusted shop, hindi ka magsisisi dito.',
+            'Mabilis mag respond at legit talaga.',
+            'Vouch, first time buyer, sobrang smooth ng transaction.',
+            'Sulit yung rate, zero fee pa sa GCash.',
+            'Legit, kumpleto yung Robux na dumating.',
+            'Napakabilis ng delivery, solid 5 stars.',
+            'Trusted seller sa PH, recommended.',
+            'Salamat kazuma.shop, smooth at safe.',
+            'Hindi scam, totoo talaga na mura at mabilis.',
+            'Vouch for kazuma.shop, instant process.',
+            'Repeat buyer na ako dito, laging legit.',
+            'Easy payment via Maya, smooth transaction.',
+            'Legit, akala ko matatagalan pero mabilis pala.',
+            'Best Robux shop, trusted and fast.',
+            '5 stars, walang hassle ang pag order.',
+            'Safe at secure, salamat sa mabilis na send.'
+        ];
+
+        const SEEDED_ONE_STAR_COMMENTS = [
+            'Natagalan dumating yung order ko, akala ko na scam na ako, di pala ako nakatingin sa 8PM to 10PM operating hours.',
+            '1 star muna kasi ang tagal ng process, nag order pala ako ng umaga pero gabi pa sila nag ooperate. Dumating naman eventually.',
+            'Naghintay ako ng ilang oras kasi outside operating hours ako nagbayad. Okay naman sana kaso matagal.',
+            'Tagal dumating, sa hapon pa ako nag order pero 8PM pa pala open. Legit naman na receive ko rin.'
+        ];
+
+        const SEEDED_TWO_STAR_COMMENTS = [
+            'Medyo natagalan yung send kasi mali pala ako ng username na nalagay, buti naayos din.',
+            'Okay naman pero naghintay ako bago na process, sana mas maging mabilis next time.',
+            'Legit naman pero natagalan ako sa paghihintay ng reply, dumating din naman sa huli.',
+            'Na receive ko naman yung Robux kaso mejo matagal bago nag complete.'
+        ];
+
+        const SEEDED_THREE_STAR_COMMENTS = [
+            'Okay naman, legit, medyo naghintay lang ng konti kasi peak hours.',
+            'Dumating naman yung Robux, sakto lang yung bilis ng transaction.',
+            'Legit seller, sana mag open din sila ng mas maaga para di na maghintay ng gabi.',
+            'Goods naman, smooth naman kaso naghintay ako ng mga ilang minuto bago na send.',
+            'Okay yung presyo, mura siya, medyo natagalan lang konti sa verification.'
+        ];
+
+        const SEEDED_USER_PREFIXES = [
+            'aaron', 'mika', 'jaden', 'kyle', 'aldrin', 'bryan', 'chris', 'danilo', 'elijah', 'franco',
+            'gabriel', 'hannah', 'jeric', 'joshua', 'kevin', 'liam', 'marko', 'nathan', 'paolo', 'rafael',
+            'sam', 'trisha', 'vincent', 'zack', 'xander', 'drake', 'ryan', 'seth', 'tyler', 'lucas',
+            'andrei', 'bea', 'carl', 'drei', 'enzo', 'faye', 'gian', 'harold', 'ivan', 'jelo'
+        ];
+        const SEEDED_USER_SUFFIXES = [
+            'x', 'z', 'k', 'm', 'n', 'r', 's', 't', 'v', 'y',
+            '2', '3', '4', '5', '6', '7', '8', '9', '0',
+            '12', '24', '07', '99', '88', 'ph', 'qt', 'gg', 'rx', 'yz'
+        ];
+        const SEEDED_PACKAGES = ['50 Robux', '100 Robux', '200 Robux', '300 Robux', '400 Robux', '500 Robux', '600 Robux', '700 Robux', '800 Robux', '900 Robux', '1,000 Robux'];
+
+        function buildSeededVouches(count = 150) {
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                const p = SEEDED_USER_PREFIXES[(i * 7 + Math.floor(i / 3)) % SEEDED_USER_PREFIXES.length];
+                const s = SEEDED_USER_SUFFIXES[(i * 11 + (i % 5) * 3) % SEEDED_USER_SUFFIXES.length];
+                const starsMask = (i % 4 === 0) ? '****' : ((i % 3 === 0) ? '***' : '**');
+                const pkg = SEEDED_PACKAGES[(i * 3) % SEEDED_PACKAGES.length];
+                const isOneStar = (i === 18 || i === 57 || i === 98 || i === 134);
+                const isTwoStar = (i === 24 || i === 66 || i === 108 || i === 142);
+                const isThreeStar = (i === 12 || i === 41 || i === 73 || i === 89 || i === 119);
+                const stars = isOneStar ? 1 : (isTwoStar ? 2 : (isThreeStar ? 3 : ((i % 13 === 0) ? 4 : 5)));
+                const comment = isOneStar
+                    ? SEEDED_ONE_STAR_COMMENTS[(i === 18 ? 0 : i === 57 ? 1 : i === 98 ? 2 : 3)]
+                    : (isTwoStar
+                        ? SEEDED_TWO_STAR_COMMENTS[(i === 24 ? 0 : i === 66 ? 1 : i === 108 ? 2 : 3)]
+                        : (isThreeStar
+                            ? SEEDED_THREE_STAR_COMMENTS[(i === 12 ? 0 : i === 41 ? 1 : i === 73 ? 2 : i === 89 ? 3 : 4)]
+                            : SEEDED_VOUCH_COMMENTS[(i * 5 + Math.floor(i / 4)) % SEEDED_VOUCH_COMMENTS.length]));
+                const emailNum = (i * 19 + 13) % 97;
+                const email = `${p}${starsMask}${s}${emailNum}@gmail.com`;
+                list.push({
+                    username: `${p}${starsMask}${s}`,
+                    email: email,
+                    robux: pkg,
+                    stars: stars,
+                    comment: comment,
+                    isSeeded: true
+                });
+            }
+            return list;
+        }
+
+        const SEEDED_VOUCHES = buildSeededVouches(150);
+        let currentVouchFilter = 'all';
+        let lastVouchesState = { vouches: [], avg: BASE_STAR_AVERAGE, total: 0 };
+
+        function setVouchFilter(filter) {
+            currentVouchFilter = filter;
+            document.querySelectorAll('.vouch-filter-btn').forEach(btn => {
+                const isActive = String(btn.getAttribute('data-filter')) === String(filter);
+                if (isActive) {
+                    btn.className = 'vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-royal-600 text-white border border-royal-600 transition shadow-sm';
+                } else {
+                    btn.className = 'vouch-filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition';
+                }
+            });
+            renderVouches(lastVouchesState.vouches, lastVouchesState.avg, lastVouchesState.total);
+        }
+
+        function renderStarsHtml(count) {
+            const n = Math.min(5, Math.max(1, Number(count) || 5));
+            return '<span class="text-amber-400 tracking-tight">' + '★'.repeat(n) + '</span>' +
+                   '<span class="text-slate-300 tracking-tight">' + '★'.repeat(5 - n) + '</span>';
+        }
+
+        function renderVouches(vouches, avg, total, totalOrdersOverride = null) {
+            const list = document.getElementById('vouches-list');
+            const avgEl = document.getElementById('vouch-avg-text');
+            const totalEl = document.getElementById('vouch-total-count');
+            const ordersEl = document.getElementById('total-orders-count');
+            if (!list) return;
+
+            lastVouchesState = { vouches, avg, total, totalOrdersOverride };
+
+            const realVouches = Array.isArray(vouches) ? vouches : [];
+            const realTotal = Number(total) || realVouches.length;
+            const combinedTotal = BASE_VOUCH_COUNT + realTotal;
+            const realOrders = (totalOrdersOverride !== null && totalOrdersOverride !== undefined)
+                ? Number(totalOrdersOverride)
+                : realTotal;
+            const combinedOrders = BASE_ORDER_COUNT + realOrders;
+
+            let combinedAvg = BASE_STAR_AVERAGE;
+            if (realTotal > 0 && avg > 0) {
+                combinedAvg = ((BASE_VOUCH_COUNT * BASE_STAR_AVERAGE) + (realTotal * Number(avg))) / combinedTotal;
+            }
+
+            if (avgEl) avgEl.textContent = combinedAvg.toFixed(1);
+            if (totalEl) totalEl.textContent = combinedTotal.toLocaleString();
+            if (ordersEl) ordersEl.textContent = combinedOrders.toLocaleString();
+
+            const combinedList = [...realVouches, ...SEEDED_VOUCHES];
+            const filteredList = (currentVouchFilter === 'all')
+                ? combinedList
+                : combinedList.filter(v => Number(v.stars) === Number(currentVouchFilter));
+
+            if (filteredList.length === 0) {
+                list.innerHTML = `<div class="col-span-full text-center text-xs font-semibold text-slate-500 py-6">Walang ${currentVouchFilter}-star review sa ngayon.</div>`;
+                return;
+            }
+
+            list.innerHTML = filteredList.map(v => {
+                const displayUser = v.isSeeded ? v.username : maskUsername(v.username);
+                const maskedMail = v.email ? maskEmail(v.email) : maskEmail(`${String(v.username || 'buyer').replace(/^@/, '')}@gmail.com`);
+                const initial = (String(displayUser).replace(/^@/, '')[0] || 'B').toUpperCase();
+                return `
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-royal-500 to-navy-800 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">
+                                ${initial}
+                            </div>
+                            <div class="leading-tight min-w-0">
+                                <div class="text-xs font-extrabold text-navy-900 truncate">${displayUser}</div>
+                                <div class="text-[10px] font-medium text-slate-400 truncate">${maskedMail}</div>
+                                <div class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1">✓ Verified • ${v.robux || 'Robux'}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs shrink-0">${renderStarsHtml(v.stars)}</div>
+                    </div>
+                    ${v.comment ? `<p class="text-[11px] font-medium text-slate-600 leading-snug">${String(v.comment).replace(/</g, '&lt;')}</p>` : ''}
+                </div>
+            `;
+            }).join('');
+        }
+
+        function selectVouchStar(star) {
+            selectedVouchStars = star;
+            const labels = {
+                1: '1/5 - Needs Improvement',
+                2: '2/5 - Okay lang',
+                3: '3/5 - Good!',
+                4: '4/5 - Very Good! 💙',
+                5: '5/5 - Legit & Super Fast! 🔥'
+            };
+            document.querySelectorAll('.vouch-star-btn').forEach((btn, idx) => {
+                if (idx < star) {
+                    btn.classList.remove('text-slate-300');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.add('text-slate-300');
+                    btn.classList.remove('text-amber-400');
+                }
+            });
+            document.getElementById('vouch-star-label').textContent = labels[star] || '';
+            const submitBtn = document.getElementById('submit-vouch-btn');
+            submitBtn.disabled = false;
+            submitBtn.textContent = `Submit ${star}-Star Vouch`;
+            submitBtn.className = 'w-full py-3 rounded-xl bg-royal-600 hover:bg-royal-500 text-white font-extrabold text-xs transition shadow-md cursor-pointer';
+        }
+
+        function openVouchModal(order) {
+            pendingVouchOrder = order;
+            selectedVouchStars = 0;
+            document.getElementById('vouch-order-id').textContent = order.orderId;
+            document.getElementById('vouch-order-robux').textContent = order.robux || 'Robux';
+            document.getElementById('vouch-comment-input').value = '';
+            document.getElementById('vouch-star-label').textContent = 'Pumili ng 1 to 5 stars';
+            document.querySelectorAll('.vouch-star-btn').forEach(btn => {
+                btn.classList.add('text-slate-300');
+                btn.classList.remove('text-amber-400');
+            });
+            const submitBtn = document.getElementById('submit-vouch-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Select Stars to Submit Vouch';
+            submitBtn.className = 'w-full py-3 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs transition cursor-not-allowed';
+            openModal('vouch-modal');
+        }
+
+        async function submitVouch() {
+            if (!pendingVouchOrder || selectedVouchStars < 1) return;
+            const comment = document.getElementById('vouch-comment-input').value.trim();
+            const submitBtn = document.getElementById('submit-vouch-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            const payload = {
+                action: 'submit_vouch',
+                orderId: pendingVouchOrder.orderId,
+                username: pendingVouchOrder.username,
+                robux: pendingVouchOrder.robux,
+                stars: selectedVouchStars,
+                comment: comment,
+                email: currentUserEmail || '',
+                idToken: getIdToken()
+            };
+
+            try {
+                if (GAS_CHAT_URL) {
+                    await fetch(GAS_CHAT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                }
+            } catch (e) {}
+
+            const oid = String(pendingVouchOrder.orderId).toUpperCase();
+            if (!ratedOrderIds.includes(oid)) {
+                ratedOrderIds.push(oid);
+                localStorage.setItem('kazuma_rated_orders', JSON.stringify(ratedOrderIds));
+            }
+            pendingVouchOrder = null;
+            closeModal('vouch-modal');
+            openToast('Salamat sa vouch mo! Pwede ka na ulit mag-order. 💙');
+            fetchVouches();
+        }
+
+        async function checkUnratedCompletedOrders() {
+            if (!currentUserEmail || !GAS_CHAT_URL) return;
+            try {
+                const res = await fetch(GAS_CHAT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'my_orders', email: currentUserEmail, idToken: getIdToken() })
+                });
+                const data = await res.json();
+                if (!data.ok || !Array.isArray(data.orders)) return;
+
+                const unrated = data.orders.find(o => {
+                    const isComplete = String(o.status || '').toLowerCase().includes('complete');
+                    const oid = String(o.orderId || '').toUpperCase();
+                    return isComplete && oid && !ratedOrderIds.includes(oid);
+                });
+
+                if (unrated) {
+                    openVouchModal(unrated);
+                } else {
+                    pendingVouchOrder = null;
+                }
+            } catch (e) {}
+        }
+
+        async function fetchVouches() {
+            renderVouches([], BASE_STAR_AVERAGE, 0);
+            if (!GAS_CHAT_URL) return;
+            try {
+                const res = await fetch(GAS_CHAT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'get_vouches' })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    if (Array.isArray(data.ratedOrderIds)) {
+                        const merged = new Set([...ratedOrderIds, ...data.ratedOrderIds.map(x => String(x).toUpperCase())]);
+                        ratedOrderIds = Array.from(merged);
+                        localStorage.setItem('kazuma_rated_orders', JSON.stringify(ratedOrderIds));
+                    }
+                    renderVouches(data.vouches || [], data.average || 0, data.total || 0, data.totalOrders ?? null);
+                }
+            } catch (e) {}
+            checkUnratedCompletedOrders();
+        }
+
+        requireFreshLogin();
+        if (currentUserEmail) {
+            document.getElementById('nav-account-label').textContent = currentUserEmail.split('@')[0];
+        }
+        const savedTheme = localStorage.getItem('kazuma_dark_mode');
+        if (savedTheme === '1') applyDarkMode(true);
+        applyAdminStatus();
+        fetchStoreStatus();
+        fetchVouches();
+        setInterval(fetchStoreStatus, 30000);
+        buildSnow();
+        renderPackages();
+        updateSummary();
+    </script>
+<script>
+function showTab(t){
+  if(!document.getElementById('page-'+t)) t='home';
+  document.querySelectorAll('.tab-page').forEach(e=>e.classList.toggle('active',e.id==='page-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  history.replaceState(null,'','#'+t); window.scrollTo(0,0);
+  if(t==='orders') loadOrdersPage();
+  if(t==='me') loadMePage();
+}
+async function loadOrdersPage(){
+  requireFreshLogin();
+  const list=document.getElementById('ord-list'), stats=document.getElementById('ord-stats');
+  stats.innerHTML='';
+  if(!currentUserEmail){ list.innerHTML='<button type="button" onclick="openLoginModal()" class="w-full py-3 rounded-xl bg-royal-600 text-white text-xs font-extrabold">Mag-login para makita ang orders</button>'; return; }
+  list.innerHTML='<p class="text-xs text-slate-500">Loading...</p>';
+  const email=currentUserEmail;
+  let orders=Object.values(recentOrders).filter(o=>(o.email||'').toLowerCase()===email.toLowerCase()).reverse(), failed=false;
+  try{
+    const d=await (await fetch(GAS_CHAT_URL,{method:'POST',body:JSON.stringify({action:'my_orders',email,idToken:getIdToken()})})).json();
+    if(d.ok&&Array.isArray(d.orders)) { if(d.orders.length) orders=d.orders; } else failed=true;
+  }catch(e){ failed=true; }
+  if(email!==currentUserEmail) return;
+  const st=o=>String(o.status||'Pending').toLowerCase();
+  const done=orders.filter(o=>st(o)==='complete'), cancel=orders.filter(o=>st(o).startsWith('cancel'));
+  const spend=done.reduce((a,o)=>a+(parseFloat(String(o.total).replace(/[^0-9.]/g,''))||0),0);
+  stats.innerHTML=[['Total orders',orders.length],['Complete',done.length],['Cancel',cancel.length],['Pending / In process',orders.length-done.length-cancel.length],['Total spend','₱'+spend.toFixed(2)]]
+    .map(([a,b])=>`<div class="tile"><p class="text-[10px] text-slate-500 font-bold">${a}</p><p class="text-lg font-extrabold text-navy-900">${b}</p></div>`).join('');
+  list.innerHTML=(failed?'<p class="text-xs text-rose-600 font-bold">Hindi ma-load mula sa server. Naka-save lang sa device na ito ang nakikita.</p>':'')+(orders.length?orders.map(renderOrderCard).join(''):'<p class="text-xs text-slate-500">Wala ka pang orders.</p>');
+}
+function loadMePage(){
+  requireFreshLogin();
+  let u={}; try{ if(currentUserEmail) u=decodeJwtResponse(getIdToken()); }catch(e){}
+  const pic=document.getElementById('me-pic'); pic.classList.toggle('hidden',!u.picture); if(u.picture) pic.src=u.picture;
+  document.getElementById('me-name').textContent=currentUserEmail?(u.name||'Buyer'):'Guest';
+  document.getElementById('me-email').textContent=currentUserEmail||'Mag-login para makita ang profile mo.';
+  document.getElementById('me-login').style.display=currentUserEmail?'none':'';
+  document.getElementById('me-logout').style.display=currentUserEmail?'':'none';
+}
+function applySnow(){
+  const off=localStorage.getItem('kazuma_snow')==='off';
+  document.getElementById('snow-layer').style.display=off?'none':'';
+  document.getElementById('me-snow').textContent='❄️ Snow effect: '+(off?'OFF':'ON');
+}
+function toggleSnow(){ localStorage.setItem('kazuma_snow',localStorage.getItem('kazuma_snow')==='off'?'on':'off'); applySnow(); }
+new MutationObserver(()=>{ const a=document.querySelector('.tab-page.active'); if(a&&a.id==='page-orders') loadOrdersPage(); if(a&&a.id==='page-me') loadMePage(); })
+  .observe(document.getElementById('nav-account-label'),{childList:true,characterData:true,subtree:true});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+applySnow(); showTab(location.hash.slice(1)||'home');
+</script>
+</body>
+</html>
