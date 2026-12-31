@@ -628,9 +628,9 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
                 </div>
 
                 <div class="space-y-1 text-center">
-                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Operating Hours</div>
-                    <div class="font-bold text-navy-900">Daily: 8:00 PM – 10:00 PM</div>
-                    <div class="text-[10px] font-medium text-emerald-600">Orders outside hours processed next day</div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Processing Time</div>
+                    <div id="proc-main" class="font-bold text-navy-900">Checking admin status...</div>
+                    <div id="proc-sub" class="text-[10px] font-medium text-emerald-600"></div>
                 </div>
 
                 <div class="flex flex-col items-center sm:items-end gap-1.5">
@@ -1263,7 +1263,16 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
             closeModal('payment-modal');
         }
 
+        async function blockIfSoldOut() {
+            await fetchStoreStatus();
+            if (packageStock[selectedAmount] !== false) return false;
+            ['age-warning-modal', 'limit-warning-modal', 'final-check-modal'].forEach(closeModal);
+            openToast('SOLD OUT na ang package na ito. Huwag muna magbayad.');
+            return true;
+        }
+
         async function openPaymentModal() {
+            if (await blockIfSoldOut()) return;
             requireFreshLogin(600);
             if (!currentUserEmail) {
                 openToast('Mag-login muna bago bumili ng Robux!');
@@ -1366,7 +1375,8 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
             openModal('final-check-modal');
         }
 
-        function confirmFinalAndShowQR() {
+        async function confirmFinalAndShowQR() {
+            if (await blockIfSoldOut()) return;
             const finalCheckbox = document.getElementById('final-confirm-checkbox');
             if (!finalCheckbox || !finalCheckbox.checked) {
                 openToast('I-check muna ang final confirmation bago makita ang Payment QR.');
@@ -2019,6 +2029,10 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
 
         function applyAdminStatus() {
             document.getElementById('buy-label').textContent = isAdminOnline ? 'Buy Now' : 'Pre-Order Now';
+            document.getElementById('proc-main').textContent = isAdminOnline ? '🟢 Online ang admin' : '🔴 Offline ang admin';
+            const procSub = document.getElementById('proc-sub');
+            procSub.textContent = isAdminOnline ? 'Mabilis ang process ng order' : 'Puwedeng lumagpas ng isang oras, lalo na lagpas 8 PM';
+            procSub.className = 'text-[10px] font-medium ' + (isAdminOnline ? 'text-emerald-600' : 'text-rose-600');
             const btn = document.getElementById('admin-status-btn');
             const dot = document.getElementById('admin-status-dot');
             const text = document.getElementById('admin-status-text');
