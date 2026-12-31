@@ -359,6 +359,14 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
 @media (prefers-reduced-motion:reduce){.ny2,.ny2 b{animation:none}}
 </style>
 <style>@media (max-width:768px){.glass-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}</style>
+<style>
+/* Vouch modal: basahin ang text sa light at dark mode */
+#vouch-comment-input{background:#fff!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a}
+#vouch-comment-input::placeholder{color:#64748b;-webkit-text-fill-color:#64748b}
+body.dark-mode #vouch-comment-input{background:#0b1730!important;color:#f8fafc!important;-webkit-text-fill-color:#f8fafc;border-color:rgba(148,163,184,.4)!important}
+body.dark-mode #vouch-comment-input::placeholder{color:#94a3b8;-webkit-text-fill-color:#94a3b8}
+body.dark-mode #vouch-order-id{color:#064e3b!important}
+</style>
 </head>
 <body>
     <!-- Falling Snow Layer -->
@@ -623,13 +631,14 @@ a[aria-label="Contact on TikTok"],div.fixed.bottom-5.right-5{bottom:84px!importa
         <footer class="glass-card rounded-2xl p-4 sm:p-5 mt-2 animate-section delay-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center text-xs">
                 <div class="space-y-1 text-center sm:text-left">
-                    <div class="font-extrabold text-sm text-navy-900">kazuma<span class="text-royal-600">.shop</span></div>
-                    <p class="text-[11px] font-medium text-slate-500">Trusted Robux Store PH • Fast & Safe Delivery</p>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Online / Offline</div>
+                    <p class="text-[11px] font-medium text-slate-500"><strong class="text-emerald-600">🟢 Online:</strong> Buy Now ang button at mabilis ang process ng order.</p>
+                    <p class="text-[11px] font-medium text-slate-500"><strong class="text-rose-600">🔴 Offline:</strong> Pre-Order Now ang button, puwede pa ring umorder pero puwedeng lumagpas ng isang oras ang process, lalo na lagpas 8 PM.</p>
                 </div>
 
                 <div class="space-y-1 text-center">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Processing Time</div>
-                    <div id="proc-main" class="font-bold text-navy-900">Checking admin status...</div>
+                    <div class="flex items-center justify-center gap-1.5 flex-wrap"><span id="proc-main" class="font-bold text-navy-900">Checking admin status...</span></div>
                     <div id="proc-sub" class="text-[10px] font-medium text-emerald-600"></div>
                 </div>
 
